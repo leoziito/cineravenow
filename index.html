@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Cinex</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #07060b;
+      --bg-surface: #0f0d18;
+      --bg-input: #141122;
+      --neon-purple: #8b2cf5;
+      --neon-violet: #a855f7;
+      --text-active: #ffffff;
+      --text-secondary: #a19bb8;
+      --text-muted: #5a566b;
+      --danger: #ef4444;
+      --header-height: 78px;
+      --nav-height: 68px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-primary);
+      color: var(--text-active);
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Cabeçalho superior fixo, centralizado e sem linhas divisórias */
+    .app-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--header-height);
+      background-color: var(--bg-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 0 1rem;
+    }
+
+    .header-logo {
+      height: 46px;
+      width: auto;
+      max-width: 240px;
+      object-fit: contain;
+      display: block;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-drag: none;
+      filter: drop-shadow(0 0 14px rgba(139, 92, 246, 0.35));
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .header-logo:active {
+      transform: scale(0.96);
+    }
+
+    /* Área principal entre o cabeçalho e o menu inferior */
+    .app-main {
+      position: fixed;
+      top: var(--header-height);
+      left: 0;
+      width: 100%;
+      height: calc(100dvh - var(--header-height) - var(--nav-height) - env(safe-area-inset-bottom, 0px));
+      background-color: var(--bg-primary);
+    }
+
+    /* Abas únicas com rolagem vertical independente */
+    .tab-view {
+      display: none;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      background-color: var(--bg-primary);
+      scroll-behavior: smooth;
+    }
+
+    .tab-view.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tab-view::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .tab-view::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+
+    .tab-view::-webkit-scrollbar-thumb {
+      background: rgba(168, 85, 247, 0.25);
+      border-radius: 9999px;
+    }
+
+    /* --- ABA CATÁLOGO: PESQUISA E GRADE --- */
+    .catalog-container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.5rem 1rem 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .catalog-search-wrapper {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: var(--bg-primary);
+      padding: 0.35rem 0 0.5rem;
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 1rem;
+      width: 19px;
+      height: 19px;
+      color: var(--text-muted);
+      pointer-events: none;
+      transition: color 0.2s ease, filter 0.2s ease;
+    }
+
+    .search-box:focus-within .search-icon {
+      color: var(--neon-violet);
+      filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.65));
+    }
+
+    .catalog-search-input {
+      width: 100%;
+      height: 48px;
+      background-color: var(--bg-input);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      border-radius: 14px;
+      padding: 0 2.85rem 0 2.85rem;
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .catalog-search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .catalog-search-input:focus {
+      border-color: var(--neon-violet);
+      box-shadow: 0 0 0 3px rgba(139, 44, 245, 0.2), 0 4px 20px rgba(139, 44, 245, 0.14);
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 0.45rem;
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .clear-search-btn:hover {
+      color: var(--text-active);
+      background-color: rgba(168, 85, 247, 0.12);
+    }
+
+    .clear-search-btn:active {
+      transform: scale(0.92);
+    }
+
+    .search-suggestion-hint {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      padding: 0.45rem 0.25rem 0;
+    }
+
+    .search-suggestion-hint strong {
+      color: var(--neon-violet);
+      font-weight: 500;
+    }
+
+    /* Grade responsiva de filmes, séries e conteúdos */
+    .catalog-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 640px) {
+      .catalog-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .catalog-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 1.15rem;
+      }
+    }
+
+    .catalog-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-surface);
+      border: 1px solid rgba(168, 85, 247, 0.14);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .catalog-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(168, 85, 247, 0.5);
+      box-shadow: 0 8px 22px rgba(139, 44, 245, 0.22);
+    }
+
+    .catalog-card:active {
+      transform: scale(0.97);
+    }
+
+    .catalog-poster-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      background-color: var(--bg-input);
+      overflow: hidden;
+    }
+
+    .catalog-poster {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .catalog-poster-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: radial-gradient(circle at top, rgba(139, 44, 245, 0.16), var(--bg-input));
+    }
+
+    .catalog-card-info {
+      padding: 0.55rem 0.6rem 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .catalog-card-title {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-active);
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .catalog-card-meta {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* Container central da aba Perfil */
+    .profile-container {
+      width: 100%;
+      max-width: 380px;
+      margin: auto;
+      padding: 1.5rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .auth-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .auth-title {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--text-active);
+      text-align: center;
+      margin-bottom: 0.35rem;
+      letter-spacing: 0.01em;
+    }
+
+    .input-group {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .auth-input {
+      width: 100%;
+      height: 48px;
+      background-color: var(--bg-input);
+      border: 1px solid rgba(168, 85, 247, 0.18);
+      border-radius: 12px;
+      padding: 0 1rem;
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .auth-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .auth-input:focus {
+      border-color: var(--neon-violet);
+      box-shadow: 0 0 0 3px rgba(139, 44, 245, 0.18);
+    }
+
+    .auth-input.has-toggle {
+      padding-right: 3rem;
+    }
+
+    .toggle-password-btn {
+      position: absolute;
+      right: 0.4rem;
+      width: 38px;
+      height: 38px;
+      background: transparent;
+      border: none;
+      border-radius: 10px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .toggle-password-btn:hover,
+    .toggle-password-btn:active {
+      color: var(--neon-violet);
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--neon-purple), var(--neon-violet));
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(139, 44, 245, 0.35);
+      transition: transform 0.16s ease, opacity 0.2s ease;
+      margin-top: 0.25rem;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      height: 46px;
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      border-radius: 12px;
+      background-color: var(--bg-surface);
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.16s ease;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-anon {
+      width: 100%;
+      height: 46px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      background-color: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease, transform 0.16s ease;
+    }
+
+    .btn-anon:hover {
+      color: var(--text-active);
+      border-color: rgba(168, 85, 247, 0.3);
+    }
+
+    .btn-anon:active {
+      transform: scale(0.98);
+    }
+
+    .anon-notice {
+      font-size: 0.76rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      background-color: rgba(139, 44, 245, 0.08);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      border-radius: 10px;
+      padding: 0.65rem 0.8rem;
+      text-align: center;
+    }
+
+    .auth-feedback {
+      font-size: 0.82rem;
+      color: #f87171;
+      text-align: center;
+      min-height: 1.1rem;
+    }
+
+    .link-back-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 0.5rem;
+      cursor: pointer;
+      text-align: center;
+      transition: color 0.2s ease;
+    }
+
+    .link-back-btn:hover {
+      color: var(--text-active);
+    }
+
+    /* Estado Logado no Perfil */
+    .logged-profile {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.65rem;
+    }
+
+    .avatar-bubble {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      background-color: var(--bg-surface);
+      border: 2px solid rgba(168, 85, 247, 0.45);
+      box-shadow: 0 0 24px rgba(139, 44, 245, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem;
+      margin-bottom: 0.35rem;
+      user-select: none;
+    }
+
+    .avatar-bubble span {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .profile-name {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text-active);
+      word-break: break-word;
+    }
+
+    /* UID clicável logo abaixo do nome */
+    .profile-uid-btn {
+      background-color: rgba(168, 85, 247, 0.08);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      border-radius: 8px;
+      padding: 0.35rem 0.75rem;
+      color: var(--text-secondary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.14s ease;
+    }
+
+    .profile-uid-btn:hover {
+      color: var(--text-active);
+      border-color: rgba(168, 85, 247, 0.45);
+    }
+
+    .profile-uid-btn:active {
+      transform: scale(0.97);
+    }
+
+    .profile-uid-btn.copied {
+      color: #c084fc;
+      border-color: var(--neon-violet);
+      background-color: rgba(139, 44, 245, 0.18);
+    }
+
+    .btn-logout {
+      margin-top: 0.9rem;
+      padding: 0.75rem 1.75rem;
+      border-radius: 12px;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      background-color: rgba(239, 68, 68, 0.1);
+      color: #fca5a5;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.16s ease;
+    }
+
+    .btn-logout:active {
+      transform: scale(0.97);
+    }
+
+    .logout-confirm-box {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 1rem;
+      border-radius: 14px;
+      background-color: var(--bg-surface);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .logout-confirm-text {
+      font-size: 0.9rem;
+      color: var(--text-active);
+    }
+
+    .logout-confirm-actions {
+      display: flex;
+      gap: 0.65rem;
+    }
+
+    .btn-confirm-yes {
+      flex: 1;
+      height: 40px;
+      border: none;
+      border-radius: 10px;
+      background-color: var(--danger);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-confirm-no {
+      flex: 1;
+      height: 40px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      background-color: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Rodapé interno discreto apenas na aba Perfil */
+    .profile-footer {
+      margin-top: auto;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      user-select: none;
+    }
+
+    /* Menu inferior fixo sem linhas divisórias */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background-color: var(--bg-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 100;
+    }
+
+    .nav-item {
+      flex: 1;
+      height: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.22s ease, transform 0.18s ease;
+      padding: 0.5rem;
+    }
+
+    .nav-item:active {
+      transform: scale(0.94);
+    }
+
+    .nav-icon {
+      width: 24px;
+      height: 24px;
+      transition: filter 0.22s ease;
+    }
+
+    .nav-label {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+
+    /* Destaque roxo neon no item ativo */
+    .nav-item.active {
+      color: var(--text-active);
+    }
+
+    .nav-item.active .nav-icon {
+      color: var(--neon-violet);
+      filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.85));
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cabeçalho superior -->
+  <header class="app-header">
+    <img 
+      id="header-logo-btn"
+      src="https://i.ibb.co/5gp2gkYs/IMG-8682.png" 
+      alt="Cinex" 
+      class="header-logo"
+      onerror="this.style.display='none'"
+    >
+  </header>
+
+  <!-- Conteúdo das abas roláveis -->
+  <main class="app-main">
+    <section id="tab-inicio" class="tab-view active" aria-label="Início"></section>
+
+    <section id="tab-catalogo" class="tab-view" aria-label="Catálogo">
+      <div class="catalog-container">
+        <div class="catalog-search-wrapper">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input 
+              type="search" 
+              id="catalog-search-input" 
+              class="catalog-search-input" 
+              placeholder="Pesquisar..." 
+              autocomplete="off" 
+              autocorrect="off" 
+              spellcheck="false"
+              aria-label="Pesquisar no catálogo"
+            >
+            <button type="button" id="catalog-clear-search" class="clear-search-btn hidden" aria-label="Limpar pesquisa">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <p id="catalog-search-hint" class="search-suggestion-hint hidden"></p>
+        </div>
+
+        <div id="catalog-grid" class="catalog-grid" aria-live="polite"></div>
+      </div>
+    </section>
+    
+    <section id="tab-perfil" class="tab-view" aria-label="Perfil">
+      <div class="profile-container">
+        
+        <!-- TELA 1: ENTRAR (LOGIN) -->
+        <form id="view-login" class="auth-box" novalidate>
+          <h1 class="auth-title">Entrar</h1>
+
+          <div class="input-group">
+            <input 
+              type="email" 
+              id="login-email" 
+              class="auth-input" 
+              placeholder="E-mail" 
+              autocomplete="email"
+              required
+            >
+          </div>
+
+          <div class="input-group">
+            <input 
+              type="password" 
+              id="login-password" 
+              class="auth-input has-toggle" 
+              placeholder="Senha" 
+              autocomplete="current-password"
+              required
+            >
+            <button type="button" class="toggle-password-btn" data-target="login-password" aria-label="Mostrar ou ocultar senha">
+              <svg class="eye-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg class="eye-closed hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+
+          <p id="login-error" class="auth-feedback" role="alert"></p>
+
+          <button type="submit" id="btn-login-submit" class="btn-primary">Entrar</button>
+          <button type="button" id="btn-go-register" class="btn-secondary">Criar conta</button>
+          <button type="button" id="btn-anon-login" class="btn-anon">Entrar anônimo</button>
+
+          <p class="anon-notice">
+            Ao entrar como anônimo, seus dados ficam salvos no navegador e a conta será excluída automaticamente em 30 dias.
+          </p>
+        </form>
+
+        <!-- TELA 2: CRIAR CONTA -->
+        <form id="view-register" class="auth-box hidden" novalidate>
+          <h1 class="auth-title">Criar conta</h1>
+
+          <div class="input-group">
+            <input 
+              type="text" 
+              id="reg-name" 
+              class="auth-input" 
+              placeholder="Nome" 
+              autocomplete="name"
+              required
+            >
+          </div>
+
+          <div class="input-group">
+            <input 
+              type="email" 
+              id="reg-email" 
+              class="auth-input" 
+              placeholder="E-mail" 
+              autocomplete="email"
+              required
+            >
+          </div>
+
+          <div class="input-group">
+            <input 
+              type="password" 
+              id="reg-password" 
+              class="auth-input has-toggle" 
+              placeholder="Senha" 
+              autocomplete="new-password"
+              required
+            >
+            <button type="button" class="toggle-password-btn" data-target="reg-password" aria-label="Mostrar ou ocultar senha">
+              <svg class="eye-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg class="eye-closed hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+
+          <p id="reg-error" class="auth-feedback" role="alert"></p>
+
+          <button type="submit" id="btn-register-submit" class="btn-primary">Criar</button>
+          <button type="button" id="btn-back-login" class="link-back-btn">Voltar para entrar</button>
+        </form>
+
+        <!-- TELA 3: PERFIL LOGADO -->
+        <div id="view-logged" class="logged-profile hidden">
+          <div class="avatar-bubble" aria-label="Foto de perfil em breve">
+            <span>em breve</span>
+          </div>
+
+          <h2 id="profile-display-name" class="profile-name">Usuário</h2>
+
+          <button type="button" id="profile-uid-btn" class="profile-uid-btn" title="Toque para copiar o UID">
+            UID: ---
+          </button>
+
+          <button type="button" id="btn-logout-ask" class="btn-logout">Sair da conta</button>
+
+          <div id="logout-confirm-box" class="logout-confirm-box hidden">
+            <p class="logout-confirm-text">Tem certeza que deseja sair?</p>
+            <div class="logout-confirm-actions">
+              <button type="button" id="btn-logout-confirm" class="btn-confirm-yes">Sim, sair</button>
+              <button type="button" id="btn-logout-cancel" class="btn-confirm-no">Cancelar</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <footer class="profile-footer">v10</footer>
+    </section>
+  </main>
+
+  <!-- Menu inferior fixo com ícones originais -->
+  <nav class="bottom-nav" aria-label="Navegação principal">
+    <button type="button" class="nav-item active" data-target="tab-inicio" aria-pressed="true">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z" />
+      </svg>
+      <span class="nav-label">Início</span>
+    </button>
+
+    <button type="button" class="nav-item" data-target="tab-catalogo" aria-pressed="false">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+      </svg>
+      <span class="nav-label">Catálogo</span>
+    </button>
+
+    <button type="button" class="nav-item" data-target="tab-perfil" aria-pressed="false">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+      </svg>
+      <span class="nav-label">Perfil</span>
+    </button>
+  </nav>
+
+  <!-- Firebase + Firestore + TMDB + Pesquisa Tolerante + Autenticação -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { 
+      getAuth, 
+      signInWithEmailAndPassword, 
+      createUserWithEmailAndPassword, 
+      updateProfile, 
+      signInAnonymously, 
+      onAuthStateChanged, 
+      signOut 
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAo_Fz-kmD8I9fNHs_XplPpKk2-g0iL8is",
+      authDomain: "cinex-13c21.firebaseapp.com",
+      projectId: "cinex-13c21",
+      storageBucket: "cinex-13c21.firebasestorage.app",
+      messagingSenderId: "166377657630",
+      appId: "1:166377657630:web:4f902fdab272d8c1fca50f"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const TMDB_API_KEY = "d0f7e2c414b1efff7b000ae9b681ed1b";
+    const TMDB_READ_TOKEN = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJkMGY3ZTJjNDE0YjFlZmZmN2IwMDBhZTliNjgxZWQxYiIsIm5iZiI6MTc0OTMzNDk4Mi42MTUsInN1YiI6IjY4NDRiYmM2MWQ2YzRhNDc0ZWJiMmI3ZiIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.RsV2Jfs-ud1Pw3PLx6DG2EjCmX00lp284qyXPL8_aGg";
+
+    window.cinexServices = {
+      firebaseApp: app,
+      auth,
+      db,
+      tmdb: {
+        apiKey: TMDB_API_KEY,
+        readToken: TMDB_READ_TOKEN,
+        baseUrl: "https://api.themoviedb.org/3",
+        imageBaseUrl: "https://image.tmdb.org/t/p/w500"
+      }
+    };
+
+    /* --- NAVEGAÇÃO ENTRE ABAS --- */
+    const navButtons = document.querySelectorAll('.nav-item');
+    const tabViews = document.querySelectorAll('.tab-view');
+    const logoBtn = document.getElementById('header-logo-btn');
+
+    function switchTab(targetId, scrollToTop = false) {
+      navButtons.forEach((btn) => {
+        const isTarget = btn.getAttribute('data-target') === targetId;
+        btn.classList.toggle('active', isTarget);
+        btn.setAttribute('aria-pressed', String(isTarget));
+      });
+
+      tabViews.forEach((tab) => tab.classList.remove('active'));
+
+      const activeTab = document.getElementById(targetId);
+      if (activeTab) {
+        activeTab.classList.add('active');
+        if (scrollToTop) {
+          activeTab.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+    }
+
+    navButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        switchTab(button.getAttribute('data-target'), false);
+      });
+    });
+
+    if (logoBtn) {
+      logoBtn.addEventListener('click', () => {
+        switchTab('tab-inicio', true);
+      });
+    }
+
+    /* --- CATÁLOGO (FIREBASE FIRESTORE + BUSCA INTELIGENTE TOLERANTE) --- */
+    const catalogSearchInput = document.getElementById('catalog-search-input');
+    const catalogClearBtn = document.getElementById('catalog-clear-search');
+    const catalogSearchHint = document.getElementById('catalog-search-hint');
+    const catalogGrid = document.getElementById('catalog-grid');
+
+    let catalogItems = [];
+
+    // Normaliza texto removendo acentos, pontos, traços, pontuação e espaços duplicados
+    function normalizeText(str) {
+      if (!str) return '';
+      return String(str)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[._\-:/\\|,'"!?()[\]{}+*&@#$%~`^=<>]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    // Versão compacta sem espaços para tolerar palavras juntas ou separadas por pontos
+    function compactText(str) {
+      return normalizeText(str).replace(/\s+/g, '');
+    }
+
+    // Distância de Levenshtein para tolerar letras erradas, trocadas, faltando ou sobrando
+    function levenshteinDistance(a, b) {
+      if (a === b) return 0;
+      if (!a.length) return b.length;
+      if (!b.length) return a.length;
+
+      const matrix = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+      for (let i = 0; i <= a.length; i++) matrix[i][0] = i;
+      for (let j = 0; j <= b.length; j++) matrix[0][j] = j;
+
+      for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          matrix[i][j] = Math.min(
+            matrix[i - 1][j] + 1,
+            matrix[i][j - 1] + 1,
+            matrix[i - 1][j - 1] + cost
+          );
+          if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+            matrix[i][j] = Math.min(matrix[i][j], matrix[i - 2][j - 2] + 1);
+          }
+        }
+      }
+      return matrix[a.length][b.length];
+    }
+
+    // Calcula a similaridade entre o termo digitado e todos os títulos/variações do item (PT e EN)
+    function evaluateItemMatch(item, rawQuery) {
+      const normQuery = normalizeText(rawQuery);
+      if (!normQuery) return { matched: true, score: 1, matchedTitle: item.title || '' };
+
+      const compactQuery = compactText(rawQuery);
+      const queryTokens = normQuery.split(' ').filter(Boolean);
+
+      // Reúne título em português, título original/inglês, aliases e palavras-chave
+      const candidates = [
+        item.title,
+        item.titulo,
+        item.name,
+        item.nome,
+        item.original_title,
+        item.originalTitle,
+        item.original_name,
+        item.originalName,
+        item.english_title,
+        item.englishTitle,
+        item.title_en,
+        ...(Array.isArray(item.aliases) ? item.aliases : []),
+        ...(Array.isArray(item.keywords) ? item.keywords : [])
+      ].filter((v) => typeof v === 'string' && v.trim().length > 0);
+
+      let bestScore = 0;
+      let bestMatchedTitle = item.title || item.titulo || item.name || item.original_title || item.originalTitle || '';
+
+      for (const candidate of candidates) {
+        const normCand = normalizeText(candidate);
+        const compactCand = compactText(candidate);
+        if (!normCand) continue;
+
+        let score = 0;
+
+        // 1. Correspondência exata ou por prefixo/substring normalizada (ignora pontos, traços e acentos)
+        if (normCand === normQuery || compactCand === compactQuery) {
+          score = 100;
+        } else if (normCand.startsWith(normQuery) || compactCand.startsWith(compactQuery)) {
+          score = 92;
+        } else if (normCand.includes(normQuery) || compactCand.includes(compactQuery)) {
+          score = 84;
+        } else {
+          // 2. Correspondência tolerante por palavras/tokens (mesmo com erros de digitação)
+          const candTokens = normCand.split(' ').filter(Boolean);
+          let matchedTokens = 0;
+          let tokenScoreSum = 0;
+
+          for (const qTok of queryTokens) {
+            let bestTokScore = 0;
+            for (const cTok of candTokens) {
+              if (cTok.startsWith(qTok) || cTok.includes(qTok)) {
+                bestTokScore = Math.max(bestTokScore, 0.92);
+              } else {
+                const maxLen = Math.max(qTok.length, cTok.length);
+                const maxAllowedErrors = qTok.length <= 3 ? 1 : qTok.length <= 6 ? 2 : 3;
+                const dist = levenshteinDistance(qTok, cTok);
+                if (dist <= maxAllowedErrors) {
+                  const sim = 1 - dist / maxLen;
+                  bestTokScore = Math.max(bestTokScore, sim);
+                }
+              }
+            }
+            if (bestTokScore >= 0.52) {
+              matchedTokens++;
+              tokenScoreSum += bestTokScore;
+            }
+          }
+
+          if (matchedTokens > 0) {
+            const coverage = matchedTokens / queryTokens.length;
+            score = (tokenScoreSum / queryTokens.length) * coverage * 80;
+          }
+
+          // 3. Comparação difusa da frase inteira compactada
+          const maxFullLen = Math.max(compactQuery.length, compactCand.length);
+          if (maxFullLen > 0) {
+            const fullDist = levenshteinDistance(compactQuery, compactCand);
+            const fullSim = 1 - fullDist / maxFullLen;
+            if (fullSim >= 0.56) {
+              score = Math.max(score, fullSim * 82);
+            }
+          }
+        }
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestMatchedTitle = candidate;
+        }
+      }
+
+      return {
+        matched: bestScore >= 42,
+        score: bestScore,
+        matchedTitle: bestMatchedTitle
+      };
+    }
+
+    function resolvePosterUrl(item) {
+      const rawPoster = item.poster || item.posterUrl || item.poster_path || item.image || item.capa || '';
+      if (!rawPoster) return '';
+      if (rawPoster.startsWith('http://') || rawPoster.startsWith('https://')) return rawPoster;
+      if (rawPoster.startsWith('/')) return `https://image.tmdb.org/t/p/w500${rawPoster}`;
+      return rawPoster;
+    }
+
+    function renderCatalogGrid(query = '') {
+      if (!catalogGrid) return;
+      catalogGrid.innerHTML = '';
+
+      const trimmedQuery = query.trim();
+      catalogClearBtn.classList.toggle('hidden', trimmedQuery.length === 0);
+
+      if (catalogItems.length === 0) {
+        catalogSearchHint.classList.add('hidden');
+        catalogSearchHint.textContent = '';
+        return;
+      }
+
+      const evaluated = catalogItems
+        .map((item) => ({ item, ...evaluateItemMatch(item, trimmedQuery) }))
+        .filter((entry) => entry.matched);
+
+      if (trimmedQuery.length > 0) {
+        evaluated.sort((a, b) => b.score - a.score);
+      }
+
+      // Se digitou com erro/variação e encontrou correspondência aproximada, exibe o que tentou digitar
+      if (trimmedQuery.length > 0 && evaluated.length > 0) {
+        const topMatch = evaluated[0];
+        const normQuery = normalizeText(trimmedQuery);
+        const normTop = normalizeText(topMatch.matchedTitle);
+
+        if (normQuery !== normTop && !normTop.startsWith(normQuery)) {
+          catalogSearchHint.innerHTML = `Mostrando resultados para <strong>${escapeHtml(topMatch.matchedTitle)}</strong>`;
+          catalogSearchHint.classList.remove('hidden');
+        } else {
+          catalogSearchHint.classList.add('hidden');
+          catalogSearchHint.textContent = '';
+        }
+      } else {
+        catalogSearchHint.classList.add('hidden');
+        catalogSearchHint.textContent = '';
+      }
+
+      const fragment = document.createDocumentFragment();
+
+      evaluated.forEach(({ item }) => {
+        const displayTitle = item.title || item.titulo || item.name || item.nome || item.original_title || item.originalTitle || '';
+        const posterUrl = resolvePosterUrl(item);
+        const year = item.year || item.ano || (item.release_date ? String(item.release_date).slice(0, 4) : '') || (item.first_air_date ? String(item.first_air_date).slice(0, 4) : '');
+        const mediaType = item.type === 'tv' || item.tipo === 'serie' ? 'Série' : item.type === 'movie' || item.tipo === 'filme' ? 'Filme' : (item.tipo || '');
+        const metaText = [mediaType, year].filter(Boolean).join(' • ');
+
+        const card = document.createElement('article');
+        card.className = 'catalog-card';
+        card.setAttribute('tabindex', '0');
+
+        const posterWrap = document.createElement('div');
+        posterWrap.className = 'catalog-poster-wrap';
+
+        if (posterUrl) {
+          const img = document.createElement('img');
+          img.className = 'catalog-poster';
+          img.src = posterUrl;
+          img.alt = displayTitle;
+          img.loading = 'lazy';
+          img.onerror = () => {
+            posterWrap.innerHTML = `<div class="catalog-poster-fallback">${escapeHtml(displayTitle)}</div>`;
+          };
+          posterWrap.appendChild(img);
+        } else {
+          posterWrap.innerHTML = `<div class="catalog-poster-fallback">${escapeHtml(displayTitle)}</div>`;
+        }
+
+        const info = document.createElement('div');
+        info.className = 'catalog-card-info';
+
+        const titleEl = document.createElement('h3');
+        titleEl.className = 'catalog-card-title';
+        titleEl.textContent = displayTitle;
+        info.appendChild(titleEl);
+
+        if (metaText) {
+          const metaEl = document.createElement('span');
+          metaEl.className = 'catalog-card-meta';
+          metaEl.textContent = metaText;
+          info.appendChild(metaEl);
+        }
+
+        card.appendChild(posterWrap);
+        card.appendChild(info);
+        fragment.appendChild(card);
+      });
+
+      catalogGrid.appendChild(fragment);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    if (catalogSearchInput) {
+      catalogSearchInput.addEventListener('input', (e) => {
+        renderCatalogGrid(e.target.value);
+      });
+    }
+
+    if (catalogClearBtn) {
+      catalogClearBtn.addEventListener('click', () => {
+        catalogSearchInput.value = '';
+        renderCatalogGrid('');
+        catalogSearchInput.focus();
+      });
+    }
+
+    // Escuta em tempo real a coleção 'catalogo' no Firebase Firestore
+    try {
+      const catalogRef = collection(db, 'catalogo');
+      onSnapshot(
+        catalogRef,
+        (snapshot) => {
+          catalogItems = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+          window.cinexServices.catalogItems = catalogItems;
+          renderCatalogGrid(catalogSearchInput ? catalogSearchInput.value : '');
+        },
+        () => {
+          catalogItems = [];
+          renderCatalogGrid(catalogSearchInput ? catalogSearchInput.value : '');
+        }
+      );
+    } catch {
+      catalogItems = [];
+    }
+
+    /* --- PREVIEW DE SENHA (MOSTRAR / OCULTAR) --- */
+    document.querySelectorAll('.toggle-password-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.getAttribute('data-target'));
+        if (!input) return;
+        const isPassword = input.type === 'password';
+        input.type = isPassword ? 'text' : 'password';
+        btn.querySelector('.eye-open').classList.toggle('hidden', isPassword);
+        btn.querySelector('.eye-closed').classList.toggle('hidden', !isPassword);
+      });
+    });
+
+    /* --- CONTROLE DE SESSÃO E EXPIRAÇÃO ANÔNIMA (30 DIAS) --- */
+    const STORAGE_SESSION_KEY = 'cinex_user_session';
+    const STORAGE_USERS_KEY = 'cinex_local_users';
+    const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
+    const viewLogin = document.getElementById('view-login');
+    const viewRegister = document.getElementById('view-register');
+    const viewLogged = document.getElementById('view-logged');
+    const loginError = document.getElementById('login-error');
+    const regError = document.getElementById('reg-error');
+    const profileDisplayName = document.getElementById('profile-display-name');
+    const profileUidBtn = document.getElementById('profile-uid-btn');
+    const logoutConfirmBox = document.getElementById('logout-confirm-box');
+
+    let currentProfileUid = '';
+    let copyResetTimeout = null;
+
+    function generateFallbackUid() {
+      return 'cx_' + Math.random().toString(36).substring(2, 10) + Date.now().toString(36).slice(-4);
+    }
+
+    function getSavedSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_SESSION_KEY);
+        if (!raw) return null;
+        const session = JSON.parse(raw);
+        if (session.isAnonymous && session.expiresAt && Date.now() > session.expiresAt) {
+          localStorage.removeItem(STORAGE_SESSION_KEY);
+          signOut(auth).catch(() => {});
+          return null;
+        }
+        return session;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveSession(sessionData) {
+      try {
+        localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(sessionData));
+      } catch {}
+    }
+
+    function clearSession() {
+      try {
+        localStorage.removeItem(STORAGE_SESSION_KEY);
+      } catch {}
+    }
+
+    function getLocalUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_USERS_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalUser(user) {
+      try {
+        const list = getLocalUsers();
+        const filtered = list.filter((u) => u.email.toLowerCase() !== user.email.toLowerCase());
+        filtered.push(user);
+        localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(filtered));
+      } catch {}
+    }
+
+    function showAuthSubView(mode) {
+      loginError.textContent = '';
+      regError.textContent = '';
+      logoutConfirmBox.classList.add('hidden');
+
+      viewLogin.classList.toggle('hidden', mode !== 'login');
+      viewRegister.classList.toggle('hidden', mode !== 'register');
+      viewLogged.classList.toggle('hidden', mode !== 'logged');
+    }
+
+    function renderLoggedProfile(name, uid) {
+      const resolvedUid = uid || generateFallbackUid();
+      currentProfileUid = resolvedUid;
+      profileDisplayName.textContent = name || 'Usuário';
+      profileUidBtn.classList.remove('copied');
+      profileUidBtn.textContent = `UID: ${resolvedUid}`;
+      showAuthSubView('logged');
+    }
+
+    /* Copiar UID ao tocar em cima */
+    profileUidBtn.addEventListener('click', async () => {
+      if (!currentProfileUid) return;
+
+      let copiedOk = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(currentProfileUid);
+          copiedOk = true;
+        }
+      } catch {}
+
+      if (!copiedOk) {
+        try {
+          const tempInput = document.createElement('textarea');
+          tempInput.value = currentProfileUid;
+          tempInput.style.position = 'fixed';
+          tempInput.style.opacity = '0';
+          document.body.appendChild(tempInput);
+          tempInput.focus();
+          tempInput.select();
+          copiedOk = document.execCommand('copy');
+          document.body.removeChild(tempInput);
+        } catch {}
+      }
+
+      if (copiedOk) {
+        if (copyResetTimeout) clearTimeout(copyResetTimeout);
+        profileUidBtn.classList.add('copied');
+        profileUidBtn.textContent = 'Copiado!';
+        copyResetTimeout = setTimeout(() => {
+          profileUidBtn.classList.remove('copied');
+          profileUidBtn.textContent = `UID: ${currentProfileUid}`;
+        }, 1600);
+      }
+    });
+
+    /* Inicialização instantânea pelo armazenamento local */
+    const initialSession = getSavedSession();
+    if (initialSession) {
+      renderLoggedProfile(initialSession.name, initialSession.uid);
+    } else {
+      showAuthSubView('login');
+    }
+
+    /* Sincronização com Firebase Auth */
+    onAuthStateChanged(auth, (firebaseUser) => {
+      const currentLocal = getSavedSession();
+      if (firebaseUser) {
+        if (firebaseUser.isAnonymous) {
+          const anonSession = currentLocal && currentLocal.isAnonymous
+            ? { ...currentLocal, uid: firebaseUser.uid }
+            : {
+                uid: firebaseUser.uid,
+                name: 'Anônimo',
+                isAnonymous: true,
+                expiresAt: Date.now() + THIRTY_DAYS_MS
+              };
+          if (Date.now() > anonSession.expiresAt) {
+            clearSession();
+            signOut(auth).catch(() => {});
+            showAuthSubView('login');
+            return;
+          }
+          saveSession(anonSession);
+          renderLoggedProfile(anonSession.name, anonSession.uid);
+        } else {
+          const resolvedName = firebaseUser.displayName || (currentLocal && currentLocal.name) || firebaseUser.email?.split('@')[0] || 'Usuário';
+          saveSession({
+            uid: firebaseUser.uid,
+            name: resolvedName,
+            email: firebaseUser.email,
+            isAnonymous: false
+          });
+          renderLoggedProfile(resolvedName, firebaseUser.uid);
+        }
+      } else if (!currentLocal) {
+        showAuthSubView('login');
+      }
+    });
+
+    /* Alternância entre Entrar e Criar conta */
+    document.getElementById('btn-go-register').addEventListener('click', () => {
+      showAuthSubView('register');
+    });
+
+    document.getElementById('btn-back-login').addEventListener('click', () => {
+      showAuthSubView('login');
+    });
+
+    /* Submissão: Entrar com E-mail e Senha */
+    viewLogin.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginError.textContent = '';
+
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      if (!email || !password) {
+        loginError.textContent = 'Preencha e-mail e senha.';
+        return;
+      }
+
+      const submitBtn = document.getElementById('btn-login-submit');
+      submitBtn.disabled = true;
+
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        const localMatch = getLocalUsers().find((u) => u.email.toLowerCase() === email.toLowerCase());
+        const name = cred.user.displayName || (localMatch && localMatch.name) || email.split('@')[0];
+        saveSession({ uid: cred.user.uid, name, email, isAnonymous: false });
+        renderLoggedProfile(name, cred.user.uid);
+        viewLogin.reset();
+      } catch (err) {
+        const localMatch = getLocalUsers().find(
+          (u) => u.email.toLowerCase() === email.toLowerCase() && u.password === password
+        );
+        if (localMatch) {
+          const uid = localMatch.uid || generateFallbackUid();
+          saveSession({ uid, name: localMatch.name, email: localMatch.email, isAnonymous: false });
+          renderLoggedProfile(localMatch.name, uid);
+          viewLogin.reset();
+        } else if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+          loginError.textContent = 'E-mail ou senha incorretos.';
+        } else if (err.code === 'auth/invalid-email') {
+          loginError.textContent = 'E-mail inválido.';
+        } else {
+          loginError.textContent = 'Não foi possível entrar. Verifique seus dados.';
+        }
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    /* Submissão: Criar conta */
+    viewRegister.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      regError.textContent = '';
+
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+
+      if (!name || !email || !password) {
+        regError.textContent = 'Preencha nome, e-mail e senha.';
+        return;
+      }
+
+      if (password.length < 6) {
+        regError.textContent = 'A senha deve ter pelo menos 6 caracteres.';
+        return;
+      }
+
+      const submitBtn = document.getElementById('btn-register-submit');
+      submitBtn.disabled = true;
+
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(cred.user, { displayName: name });
+        saveLocalUser({ uid: cred.user.uid, name, email, password });
+        saveSession({ uid: cred.user.uid, name, email, isAnonymous: false });
+        renderLoggedProfile(name, cred.user.uid);
+        viewRegister.reset();
+      } catch (err) {
+        if (err.code === 'auth/email-already-in-use') {
+          regError.textContent = 'Este e-mail já está em uso.';
+        } else if (err.code === 'auth/invalid-email') {
+          regError.textContent = 'E-mail inválido.';
+        } else if (err.code === 'auth/operation-not-allowed') {
+          const fallbackUid = generateFallbackUid();
+          saveLocalUser({ uid: fallbackUid, name, email, password });
+          saveSession({ uid: fallbackUid, name, email, isAnonymous: false });
+          renderLoggedProfile(name, fallbackUid);
+          viewRegister.reset();
+        } else {
+          regError.textContent = 'Erro ao criar conta. Tente novamente.';
+        }
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    /* Entrar Anônimo (expiração automática em 30 dias) */
+    document.getElementById('btn-anon-login').addEventListener('click', async () => {
+      loginError.textContent = '';
+      const anonBtn = document.getElementById('btn-anon-login');
+      anonBtn.disabled = true;
+
+      const expiresAt = Date.now() + THIRTY_DAYS_MS;
+
+      try {
+        const cred = await signInAnonymously(auth);
+        saveSession({
+          uid: cred.user.uid,
+          name: 'Anônimo',
+          isAnonymous: true,
+          expiresAt
+        });
+        renderLoggedProfile('Anônimo', cred.user.uid);
+      } catch {
+        const fallbackUid = generateFallbackUid();
+        saveSession({
+          uid: fallbackUid,
+          name: 'Anônimo',
+          isAnonymous: true,
+          expiresAt
+        });
+        renderLoggedProfile('Anônimo', fallbackUid);
+      } finally {
+        anonBtn.disabled = false;
+      }
+    });
+
+    /* Fluxo de Sair da Conta com confirmação */
+    document.getElementById('btn-logout-ask').addEventListener('click', () => {
+      logoutConfirmBox.classList.remove('hidden');
+    });
+
+    document.getElementById('btn-logout-cancel').addEventListener('click', () => {
+      logoutConfirmBox.classList.add('hidden');
+    });
+
+    document.getElementById('btn-logout-confirm').addEventListener('click', async () => {
+      clearSession();
+      try {
+        await signOut(auth);
+      } catch {}
+      showAuthSubView('login');
+    });
+  </script>
+</body>
+</html>
