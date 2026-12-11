@@ -1,0 +1,4826 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Cinex</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #07060b;
+      --bg-surface: #0f0d18;
+      --bg-input: #141122;
+      --neon-purple: #8b2cf5;
+      --neon-violet: #a855f7;
+      --text-active: #ffffff;
+      --text-secondary: #a19bb8;
+      --text-muted: #5a566b;
+      --danger: #ef4444;
+      --header-height: 78px;
+      --nav-height: 68px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-primary);
+      color: var(--text-active);
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Cabeçalho superior fixo, centralizado e sem linhas divisórias */
+    .app-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--header-height);
+      background-color: var(--bg-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 0 1rem;
+    }
+
+    .header-logo {
+      height: 46px;
+      width: auto;
+      max-width: 240px;
+      object-fit: contain;
+      display: block;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-drag: none;
+      filter: drop-shadow(0 0 14px rgba(139, 92, 246, 0.35));
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .header-logo:active {
+      transform: scale(0.96);
+    }
+
+    /* Área principal entre o cabeçalho e o menu inferior */
+    .app-main {
+      position: fixed;
+      top: var(--header-height);
+      left: 0;
+      width: 100%;
+      height: calc(100dvh - var(--header-height) - var(--nav-height) - env(safe-area-inset-bottom, 0px));
+      background-color: var(--bg-primary);
+    }
+
+    /* Abas únicas com rolagem vertical independente */
+    .tab-view {
+      display: none;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      background-color: var(--bg-primary);
+      scroll-behavior: smooth;
+    }
+
+    .tab-view.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tab-view::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .tab-view::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+
+    .tab-view::-webkit-scrollbar-thumb {
+      background: rgba(168, 85, 247, 0.25);
+      border-radius: 9999px;
+    }
+
+    /* --- ABA INÍCIO: DESTAQUE ROTATIVO 5S E CARROSSÉIS --- */
+    .home-container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.35rem 1rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+    }
+
+    .hero-carousel {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 220px;
+      max-height: 440px;
+      border-radius: 18px;
+      overflow: hidden;
+      background-color: var(--bg-surface);
+      border: none;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+    }
+
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.65s ease;
+    }
+
+    .hero-slide.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .hero-banner-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(7, 6, 11, 0.96) 0%,
+        rgba(7, 6, 11, 0.52) 48%,
+        rgba(7, 6, 11, 0.22) 100%
+      );
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 1.25rem 1rem 1.85rem;
+      gap: 0.85rem;
+      text-align: center;
+    }
+
+    .hero-logo-img {
+      max-width: min(62%, 250px);
+      max-height: 78px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.85));
+      pointer-events: none;
+    }
+
+    .hero-logo-fallback {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-active);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+      max-width: 85%;
+    }
+
+    .hero-dots {
+      position: absolute;
+      bottom: 0.65rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      z-index: 5;
+    }
+
+    .hero-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      border: none;
+      background-color: rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      padding: 0;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .hero-dot.active {
+      width: 18px;
+      background-color: var(--neon-violet);
+      box-shadow: 0 0 8px rgba(168, 85, 247, 0.8);
+    }
+
+    .recent-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .recent-section-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .recent-section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-active);
+      letter-spacing: 0.01em;
+    }
+
+    .btn-see-more {
+      background: transparent;
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      border-radius: 9999px;
+      padding: 0.3rem 0.75rem;
+      color: #d8b4fe;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.14s ease;
+    }
+
+    .btn-see-more:hover {
+      border-color: var(--neon-violet);
+      background-color: rgba(139, 44, 245, 0.16);
+      color: var(--text-active);
+    }
+
+    .btn-see-more:active {
+      transform: scale(0.95);
+    }
+
+    #home-carousels-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+    }
+
+    /* Página dedicada "Ver mais" de cada carrossel: grade com 4 por fileira */
+    .carousel-see-more-page {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.5rem 1rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .carousel-see-more-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .carousel-see-more-title {
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--text-active);
+    }
+
+    .carousel-four-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+
+    @media (min-width: 640px) {
+      .carousel-four-grid {
+        gap: 0.9rem;
+      }
+    }
+
+    .recent-row {
+      width: 100%;
+      display: flex;
+      gap: 0.75rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding-bottom: 0.35rem;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .recent-row::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    .recent-row::-webkit-scrollbar-thumb {
+      background: rgba(168, 85, 247, 0.25);
+      border-radius: 9999px;
+    }
+
+    .recent-row .poster-card {
+      flex: 0 0 116px;
+    }
+
+    @media (min-width: 640px) {
+      .recent-row .poster-card {
+        flex: 0 0 142px;
+      }
+    }
+
+    /* --- ABA CATÁLOGO: PESQUISA E GRADE --- */
+    .catalog-container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.5rem 1rem 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .catalog-search-wrapper {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: var(--bg-primary);
+      padding: 0.35rem 0 0.5rem;
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 1rem;
+      width: 19px;
+      height: 19px;
+      color: var(--text-muted);
+      pointer-events: none;
+      transition: color 0.2s ease, filter 0.2s ease;
+    }
+
+    .search-box:focus-within .search-icon {
+      color: var(--neon-violet);
+      filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.65));
+    }
+
+    .catalog-search-input {
+      width: 100%;
+      height: 48px;
+      background-color: var(--bg-input);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      border-radius: 14px;
+      padding: 0 2.85rem 0 2.85rem;
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .catalog-search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .catalog-search-input:focus {
+      border-color: var(--neon-violet);
+      box-shadow: 0 0 0 3px rgba(139, 44, 245, 0.2), 0 4px 20px rgba(139, 44, 245, 0.14);
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 0.45rem;
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .clear-search-btn:hover {
+      color: var(--text-active);
+      background-color: rgba(168, 85, 247, 0.12);
+    }
+
+    .clear-search-btn:active {
+      transform: scale(0.92);
+    }
+
+    .search-suggestion-hint {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      padding: 0.45rem 0.25rem 0;
+    }
+
+    .search-suggestion-hint strong {
+      color: var(--neon-violet);
+      font-weight: 500;
+    }
+
+    /* Barra de filtros do Catálogo (Gêneros, Legendados, Séries e Redefinir) */
+    .catalog-filters-bar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      padding-top: 0.55rem;
+    }
+
+    .catalog-genre-select {
+      height: 36px;
+      background-color: var(--bg-input);
+      border: 1px solid rgba(168, 85, 247, 0.24);
+      border-radius: 10px;
+      padding: 0 0.75rem;
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.8rem;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .catalog-genre-select:focus {
+      border-color: var(--neon-violet);
+      box-shadow: 0 0 0 2px rgba(139, 44, 245, 0.2);
+    }
+
+    .filter-check-chip {
+      height: 36px;
+      padding: 0 0.75rem;
+      border-radius: 10px;
+      background-color: var(--bg-input);
+      border: 1px solid rgba(168, 85, 247, 0.22);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .filter-check-chip input[type="checkbox"] {
+      accent-color: var(--neon-violet);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .filter-check-chip.active {
+      color: var(--text-active);
+      border-color: var(--neon-violet);
+      background-color: rgba(139, 44, 245, 0.16);
+    }
+
+    .btn-reset-filters {
+      height: 36px;
+      padding: 0 0.75rem;
+      border-radius: 10px;
+      background-color: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
+    }
+
+    .btn-reset-filters:hover {
+      color: var(--text-active);
+      border-color: rgba(168, 85, 247, 0.45);
+    }
+
+    .btn-reset-filters:active {
+      transform: scale(0.96);
+    }
+
+    /* Grade responsiva de filmes, séries e conteúdos */
+    .catalog-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 640px) {
+      .catalog-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .catalog-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 1.15rem;
+      }
+    }
+
+    /* Card limpo: apenas pôster + logo PNG sobrepondo */
+    .poster-card {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      background-color: var(--bg-surface);
+      border: none;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .poster-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
+    }
+
+    .poster-card:active {
+      transform: scale(0.97);
+    }
+
+    .catalog-poster {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .catalog-poster-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: radial-gradient(circle at top, rgba(139, 44, 245, 0.16), var(--bg-input));
+    }
+
+    /* Container central da aba Perfil */
+    .profile-container {
+      width: 100%;
+      max-width: 440px;
+      margin: auto;
+      padding: 1.5rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .profile-container.wide-manage {
+      max-width: 960px;
+    }
+
+    .auth-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .auth-title {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--text-active);
+      text-align: center;
+      margin-bottom: 0.35rem;
+      letter-spacing: 0.01em;
+    }
+
+    .input-group {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .auth-input {
+      width: 100%;
+      height: 48px;
+      background-color: var(--bg-input);
+      border: 1px solid rgba(168, 85, 247, 0.18);
+      border-radius: 12px;
+      padding: 0 1rem;
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .auth-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .auth-input:focus {
+      border-color: var(--neon-violet);
+      box-shadow: 0 0 0 3px rgba(139, 44, 245, 0.18);
+    }
+
+    .auth-input.has-toggle {
+      padding-right: 3rem;
+    }
+
+    .toggle-password-btn {
+      position: absolute;
+      right: 0.4rem;
+      width: 38px;
+      height: 38px;
+      background: transparent;
+      border: none;
+      border-radius: 10px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .toggle-password-btn:hover,
+    .toggle-password-btn:active {
+      color: var(--neon-violet);
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--neon-purple), var(--neon-violet));
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(139, 44, 245, 0.35);
+      transition: transform 0.16s ease, opacity 0.2s ease;
+      margin-top: 0.25rem;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      height: 46px;
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      border-radius: 12px;
+      background-color: var(--bg-surface);
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.16s ease;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-anon {
+      width: 100%;
+      height: 46px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      background-color: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease, transform 0.16s ease;
+    }
+
+    .btn-anon:hover {
+      color: var(--text-active);
+      border-color: rgba(168, 85, 247, 0.3);
+    }
+
+    .btn-anon:active {
+      transform: scale(0.98);
+    }
+
+    .anon-notice {
+      font-size: 0.76rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      background-color: rgba(139, 44, 245, 0.08);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      border-radius: 10px;
+      padding: 0.65rem 0.8rem;
+      text-align: center;
+    }
+
+    .auth-feedback {
+      font-size: 0.82rem;
+      color: #f87171;
+      text-align: center;
+      min-height: 1.1rem;
+    }
+
+    .link-back-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 0.5rem;
+      cursor: pointer;
+      text-align: center;
+      transition: color 0.2s ease;
+    }
+
+    .link-back-btn:hover {
+      color: var(--text-active);
+    }
+
+    /* Estado Logado no Perfil */
+    .logged-profile {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.65rem;
+    }
+
+    .avatar-bubble {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      background-color: var(--bg-surface);
+      border: 2px solid rgba(168, 85, 247, 0.45);
+      box-shadow: 0 0 24px rgba(139, 44, 245, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem;
+      margin-bottom: 0.35rem;
+      user-select: none;
+    }
+
+    .avatar-bubble span {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .profile-name {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text-active);
+      word-break: break-word;
+    }
+
+    /* UID clicável logo abaixo do nome */
+    .profile-uid-btn {
+      background-color: rgba(168, 85, 247, 0.08);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      border-radius: 8px;
+      padding: 0.35rem 0.75rem;
+      color: var(--text-secondary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.14s ease;
+    }
+
+    .profile-uid-btn:hover {
+      color: var(--text-active);
+      border-color: rgba(168, 85, 247, 0.45);
+    }
+
+    .profile-uid-btn:active {
+      transform: scale(0.97);
+    }
+
+    .profile-uid-btn.copied {
+      color: #c084fc;
+      border-color: var(--neon-violet);
+      background-color: rgba(139, 44, 245, 0.18);
+    }
+
+    /* --- BOTÃO PUBLICAR E FLUXO DE BUSCA TMDB (APENAS PERFIS CRIADOS) --- */
+    .btn-publish {
+      width: 100%;
+      max-width: 240px;
+      height: 46px;
+      margin-top: 0.65rem;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(139, 44, 245, 0.25), rgba(168, 85, 247, 0.15));
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(139, 44, 245, 0.2);
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-publish:hover {
+      border-color: var(--neon-violet);
+      box-shadow: 0 6px 20px rgba(139, 44, 245, 0.32);
+    }
+
+    .btn-publish:active {
+      transform: scale(0.97);
+    }
+
+    .publish-panel {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .publish-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.15rem;
+    }
+
+    .publish-panel-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-active);
+    }
+
+    .btn-publish-back {
+      background: transparent;
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      border-radius: 10px;
+      padding: 0.4rem 0.75rem;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-publish-back:hover {
+      color: var(--text-active);
+      border-color: var(--neon-violet);
+    }
+
+    .publish-option-btn {
+      width: 100%;
+      height: 50px;
+      padding: 0 1rem;
+      border: 1px solid rgba(168, 85, 247, 0.24);
+      border-radius: 12px;
+      background-color: var(--bg-surface);
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 500;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.16s ease;
+    }
+
+    .publish-option-btn:hover {
+      border-color: var(--neon-violet);
+      background-color: rgba(139, 44, 245, 0.1);
+    }
+
+    .publish-option-btn:active {
+      transform: scale(0.98);
+    }
+
+    .tmdb-results-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-top: 0.2rem;
+    }
+
+    .tmdb-result-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.55rem;
+      border-radius: 12px;
+      background-color: var(--bg-surface);
+      border: 1px solid rgba(168, 85, 247, 0.16);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.16s ease;
+    }
+
+    .tmdb-result-item:hover {
+      border-color: rgba(168, 85, 247, 0.45);
+    }
+
+    .tmdb-result-item:active {
+      transform: scale(0.98);
+    }
+
+    .tmdb-result-poster {
+      width: 48px;
+      height: 72px;
+      border-radius: 8px;
+      object-fit: cover;
+      background-color: var(--bg-input);
+      flex-shrink: 0;
+    }
+
+    .tmdb-result-poster-empty {
+      width: 48px;
+      height: 72px;
+      border-radius: 8px;
+      background-color: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 0.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0.25rem;
+      flex-shrink: 0;
+    }
+
+    .tmdb-result-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+    }
+
+    .tmdb-result-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-active);
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .tmdb-result-original {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tmdb-result-meta {
+      font-size: 0.72rem;
+      color: var(--neon-violet);
+      font-weight: 500;
+    }
+
+    .tmdb-status-msg {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      text-align: center;
+      padding: 0.75rem 0.25rem;
+    }
+
+    /* --- TELA 6: CONFIGURAÇÃO DE LINKS DO CONTEÚDO SELECIONADO --- */
+    .selected-media-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.65rem;
+      border-radius: 12px;
+      background-color: var(--bg-surface);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+    }
+
+    .link-box-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .link-box-item {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+    }
+
+    .link-box-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .link-box-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .link-box-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .subtitled-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .subtitled-check-label input[type="checkbox"] {
+      accent-color: var(--neon-violet);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .subtitled-check-label:has(input:checked) {
+      color: #d8b4fe;
+      font-weight: 500;
+    }
+
+    /* Gerenciador compacto de conteúdos publicados no Perfil */
+    .manage-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .manage-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 0.65rem;
+      }
+    }
+
+    .manage-card {
+      background-color: var(--bg-surface);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .manage-card-poster-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      background-color: var(--bg-input);
+    }
+
+    .manage-card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      padding: 0.3rem;
+      background-color: var(--bg-surface);
+    }
+
+    .btn-manage-edit {
+      width: 100%;
+      height: 26px;
+      border: none;
+      border-radius: 6px;
+      background-color: rgba(139, 44, 245, 0.22);
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-manage-delete {
+      width: 100%;
+      height: 26px;
+      border: none;
+      border-radius: 6px;
+      background-color: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .category-switcher-row {
+      width: 100%;
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .category-pill-btn {
+      flex: 1;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid rgba(168, 85, 247, 0.22);
+      background-color: var(--bg-input);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .category-pill-btn.active {
+      border-color: var(--neon-violet);
+      background-color: rgba(139, 44, 245, 0.2);
+      color: var(--text-active);
+      font-weight: 600;
+    }
+
+    .link-box-input {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      background-color: var(--bg-input);
+      border: 1px solid rgba(168, 85, 247, 0.22);
+      border-radius: 10px;
+      padding: 0 0.85rem;
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .link-box-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .link-box-input:focus {
+      border-color: var(--neon-violet);
+      box-shadow: 0 0 0 2px rgba(139, 44, 245, 0.18);
+    }
+
+    .link-box-input.invalid {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.18);
+    }
+
+    .link-box-error {
+      font-size: 0.72rem;
+      color: #f87171;
+    }
+
+    .btn-remove-box {
+      width: 40px;
+      height: 44px;
+      flex-shrink: 0;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 10px;
+      background-color: rgba(239, 68, 68, 0.1);
+      color: #fca5a5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.14s ease;
+    }
+
+    .btn-remove-box:active {
+      transform: scale(0.94);
+    }
+
+    .btn-add-box {
+      width: 100%;
+      height: 44px;
+      border: 1px dashed rgba(168, 85, 247, 0.45);
+      border-radius: 11px;
+      background-color: rgba(139, 44, 245, 0.08);
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-add-box:hover {
+      border-color: var(--neon-violet);
+      background-color: rgba(139, 44, 245, 0.15);
+    }
+
+    .btn-add-box:active {
+      transform: scale(0.98);
+    }
+
+    .btn-seasons-mode {
+      width: 100%;
+      height: 46px;
+      border: 1px solid rgba(168, 85, 247, 0.5);
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(139, 44, 245, 0.22), rgba(168, 85, 247, 0.12));
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-seasons-mode:active {
+      transform: scale(0.98);
+    }
+
+    .generator-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .generator-number-input {
+      flex: 1;
+      min-width: 0;
+      height: 42px;
+      background-color: var(--bg-input);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      border-radius: 10px;
+      padding: 0 0.75rem;
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .generator-number-input:focus {
+      border-color: var(--neon-violet);
+    }
+
+    .btn-generate-small {
+      height: 42px;
+      padding: 0 0.95rem;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--neon-purple), var(--neon-violet));
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-generate-small:active {
+      transform: scale(0.96);
+    }
+
+    .seasons-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .season-card {
+      width: 100%;
+      background-color: var(--bg-surface);
+      border: 1px solid rgba(168, 85, 247, 0.24);
+      border-radius: 12px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .season-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .season-card-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--neon-violet);
+    }
+
+    .episodes-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      padding-top: 0.2rem;
+    }
+
+    .publish-validation-alert {
+      font-size: 0.8rem;
+      line-height: 1.4;
+      color: #fca5a5;
+      background-color: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 10px;
+      padding: 0.6rem 0.8rem;
+      text-align: center;
+    }
+
+    .publish-confirm-modal {
+      width: 100%;
+      padding: 1rem;
+      border-radius: 14px;
+      background-color: var(--bg-surface);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      text-align: center;
+    }
+
+    .publish-confirm-title {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-active);
+    }
+
+    .publish-confirm-sub {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .publish-confirm-buttons {
+      display: flex;
+      gap: 0.65rem;
+    }
+
+    .btn-logout {
+      margin-top: 0.9rem;
+      padding: 0.75rem 1.75rem;
+      border-radius: 12px;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      background-color: rgba(239, 68, 68, 0.1);
+      color: #fca5a5;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.16s ease;
+    }
+
+    .btn-logout:active {
+      transform: scale(0.97);
+    }
+
+    .logout-confirm-box {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 1rem;
+      border-radius: 14px;
+      background-color: var(--bg-surface);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .logout-confirm-text {
+      font-size: 0.9rem;
+      color: var(--text-active);
+    }
+
+    .logout-confirm-actions {
+      display: flex;
+      gap: 0.65rem;
+    }
+
+    .btn-confirm-yes {
+      flex: 1;
+      height: 40px;
+      border: none;
+      border-radius: 10px;
+      background-color: var(--danger);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-confirm-no {
+      flex: 1;
+      height: 40px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      background-color: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* --- MODAL DE ASSISTIR / DETALHES DO CONTEÚDO --- */
+    .watch-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      background-color: rgba(4, 3, 8, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    @media (min-width: 640px) {
+      .watch-modal-backdrop {
+        align-items: center;
+        padding: 1.25rem;
+      }
+    }
+
+    .watch-modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 620px;
+      max-height: 92dvh;
+      background-color: var(--bg-surface);
+      border-radius: 22px 22px 0 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 640px) {
+      .watch-modal-card {
+        border-radius: 22px;
+        max-height: 88dvh;
+      }
+    }
+
+    .watch-modal-card::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .watch-modal-card::-webkit-scrollbar-thumb {
+      background: rgba(168, 85, 247, 0.28);
+      border-radius: 9999px;
+    }
+
+    .watch-modal-banner-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 200px;
+      max-height: 310px;
+      background-color: var(--bg-input);
+      flex-shrink: 0;
+    }
+
+    .watch-modal-banner-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .watch-modal-banner-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        var(--bg-surface) 0%,
+        rgba(15, 13, 24, 0.55) 48%,
+        rgba(7, 6, 11, 0.35) 100%
+      );
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 1rem 1.25rem 0.75rem;
+    }
+
+    .watch-modal-top-actions {
+      position: absolute;
+      top: 0.85rem;
+      right: 0.85rem;
+      left: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .watch-modal-icon-btn {
+      pointer-events: auto;
+      height: 38px;
+      min-width: 38px;
+      padding: 0 0.7rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background-color: rgba(7, 6, 11, 0.72);
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .watch-modal-icon-btn:hover {
+      border-color: var(--neon-violet);
+      background-color: rgba(139, 44, 245, 0.3);
+    }
+
+    .watch-modal-icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .watch-modal-icon-btn.copied {
+      border-color: var(--neon-violet);
+      background-color: rgba(139, 44, 245, 0.45);
+      color: #f3e8ff;
+    }
+
+    .watch-modal-logo {
+      max-width: min(65%, 240px);
+      max-height: 70px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.9));
+    }
+
+    .watch-modal-title-fallback {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--text-active);
+      text-align: center;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+    }
+
+    .watch-modal-body {
+      padding: 0.85rem 1.25rem 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .watch-modal-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .watch-meta-pill {
+      padding: 0.25rem 0.65rem;
+      border-radius: 9999px;
+      background-color: rgba(168, 85, 247, 0.14);
+      color: #d8b4fe;
+      font-size: 0.76rem;
+      font-weight: 500;
+    }
+
+    .watch-synopsis-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.35rem;
+    }
+
+    .watch-synopsis-text {
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    .watch-synopsis-text.clamped {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .watch-synopsis-toggle {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: var(--neon-violet);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .watch-links-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .watch-section-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .watch-link-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      border: 1px solid rgba(168, 85, 247, 0.32);
+      background: linear-gradient(135deg, rgba(139, 44, 245, 0.22), rgba(20, 17, 34, 0.95));
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .watch-link-btn:hover {
+      border-color: var(--neon-violet);
+      box-shadow: 0 4px 18px rgba(139, 44, 245, 0.28);
+    }
+
+    .watch-link-btn:active {
+      transform: scale(0.98);
+    }
+
+    .watch-link-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+
+    .watch-sub-badge {
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      background-color: rgba(168, 85, 247, 0.25);
+      color: #e9d5ff;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .watch-season-block {
+      background-color: var(--bg-input);
+      border-radius: 14px;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .watch-season-heading {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--neon-violet);
+    }
+
+    .watch-episodes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    @media (min-width: 480px) {
+      .watch-episodes-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .watch-ep-btn {
+      min-height: 42px;
+      padding: 0.5rem 0.65rem;
+      border-radius: 10px;
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      background-color: var(--bg-surface);
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.14s ease;
+    }
+
+    .watch-ep-btn:hover {
+      border-color: var(--neon-violet);
+      background-color: rgba(139, 44, 245, 0.16);
+    }
+
+    .watch-ep-btn:active {
+      transform: scale(0.96);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Rodapé interno discreto apenas na aba Perfil */
+    .profile-footer {
+      margin-top: auto;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      user-select: none;
+    }
+
+    /* Menu inferior fixo sem linhas divisórias */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background-color: var(--bg-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 100;
+    }
+
+    .nav-item {
+      flex: 1;
+      height: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.22s ease, transform 0.18s ease;
+      padding: 0.5rem;
+    }
+
+    .nav-item:active {
+      transform: scale(0.94);
+    }
+
+    .nav-icon {
+      width: 24px;
+      height: 24px;
+      transition: filter 0.22s ease;
+    }
+
+    .nav-label {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+
+    /* Destaque roxo neon no item ativo */
+    .nav-item.active {
+      color: var(--text-active);
+    }
+
+    .nav-item.active .nav-icon {
+      color: var(--neon-violet);
+      filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.85));
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cabeçalho superior -->
+  <header class="app-header">
+    <img 
+      id="header-logo-btn"
+      src="https://i.ibb.co/5gp2gkYs/IMG-8682.png" 
+      alt="Cinex" 
+      class="header-logo"
+      onerror="this.style.display='none'"
+    >
+  </header>
+
+  <!-- Conteúdo das abas roláveis -->
+  <main class="app-main">
+    <section id="tab-inicio" class="tab-view active" aria-label="Início">
+      <div id="home-container" class="home-container hidden">
+        <div id="hero-carousel" class="hero-carousel" aria-label="Destaques recentes"></div>
+
+        <div id="home-carousels-stack"></div>
+      </div>
+
+      <!-- Página dedicada ao clicar em "Ver mais" de qualquer carrossel (4 por fileira) -->
+      <div id="carousel-see-more-page" class="carousel-see-more-page hidden">
+        <div class="carousel-see-more-header">
+          <h2 id="carousel-see-more-title" class="carousel-see-more-title">Conteúdos</h2>
+          <button type="button" id="btn-carousel-see-more-back" class="btn-publish-back">Voltar</button>
+        </div>
+        <div id="carousel-four-grid" class="carousel-four-grid"></div>
+      </div>
+    </section>
+
+    <section id="tab-catalogo" class="tab-view" aria-label="Catálogo">
+      <div class="catalog-container">
+        <div class="catalog-search-wrapper">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input 
+              type="search" 
+              id="catalog-search-input" 
+              class="catalog-search-input" 
+              placeholder="Pesquisar..." 
+              autocomplete="off" 
+              autocorrect="off" 
+              spellcheck="false"
+              aria-label="Pesquisar no catálogo"
+            >
+            <button type="button" id="catalog-clear-search" class="clear-search-btn hidden" aria-label="Limpar pesquisa">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <div class="catalog-filters-bar">
+            <select id="catalog-genre-select" class="catalog-genre-select" aria-label="Filtrar por gênero">
+              <option value="">Todos os gêneros</option>
+            </select>
+
+            <label id="chip-subtitled-only" class="filter-check-chip">
+              <input type="checkbox" id="catalog-subtitled-only">
+              <span>Legendados</span>
+            </label>
+
+            <label id="chip-series-only" class="filter-check-chip">
+              <input type="checkbox" id="catalog-series-only">
+              <span>Séries</span>
+            </label>
+
+            <button type="button" id="btn-reset-catalog-filters" class="btn-reset-filters">Redefinir</button>
+          </div>
+          <p id="catalog-search-hint" class="search-suggestion-hint hidden"></p>
+        </div>
+
+        <div id="catalog-grid" class="catalog-grid"></div>
+      </div>
+    </section>
+
+    <section id="tab-perfil" class="tab-view" aria-label="Perfil">
+      <div id="profile-container" class="profile-container">
+        <!-- Tela 1: Login -->
+        <form id="view-login" class="auth-box" novalidate>
+          <h2 class="auth-title">Entrar</h2>
+
+          <div class="input-group">
+            <input type="email" id="login-email" class="auth-input" placeholder="E-mail" autocomplete="email" required>
+          </div>
+
+          <div class="input-group">
+            <input type="password" id="login-password" class="auth-input has-toggle" placeholder="Senha" autocomplete="current-password" required>
+            <button type="button" class="toggle-password-btn" data-target="login-password" aria-label="Mostrar ou ocultar senha">
+              <svg class="eye-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg class="eye-closed hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+
+          <p id="login-error" class="auth-feedback"></p>
+
+          <button type="submit" id="btn-login-submit" class="btn-primary">Entrar</button>
+          <button type="button" id="btn-go-register" class="btn-secondary">Criar conta</button>
+          <button type="button" id="btn-anon-login" class="btn-anon">Entrar anônimo</button>
+
+          <p class="anon-notice">
+            Ao entrar anônimo, seus dados ficam salvos no navegador e a conta será excluída automaticamente em 30 dias.
+          </p>
+        </form>
+
+        <!-- Tela 2: Criar conta -->
+        <form id="view-register" class="auth-box hidden" novalidate>
+          <h2 class="auth-title">Criar conta</h2>
+
+          <div class="input-group">
+            <input type="text" id="reg-name" class="auth-input" placeholder="Nome" autocomplete="name" required>
+          </div>
+
+          <div class="input-group">
+            <input type="email" id="reg-email" class="auth-input" placeholder="E-mail" autocomplete="email" required>
+          </div>
+
+          <div class="input-group">
+            <input type="password" id="reg-password" class="auth-input has-toggle" placeholder="Senha" autocomplete="new-password" required>
+            <button type="button" class="toggle-password-btn" data-target="reg-password" aria-label="Mostrar ou ocultar senha">
+              <svg class="eye-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg class="eye-closed hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+
+          <p id="reg-error" class="auth-feedback"></p>
+
+          <button type="submit" id="btn-register-submit" class="btn-primary">Criar</button>
+          <button type="button" id="btn-back-login" class="link-back-btn">Voltar para entrar</button>
+        </form>
+
+        <!-- Tela 3: Perfil logado -->
+        <div id="view-logged" class="logged-profile hidden">
+          <div class="avatar-bubble" aria-label="Foto de perfil em breve">
+            <span>(em breve)</span>
+          </div>
+
+          <h2 id="profile-display-name" class="profile-name">Usuário</h2>
+          <button type="button" id="profile-uid-btn" class="profile-uid-btn" title="Toque para copiar o UID"></button>
+
+          <!-- Botões exclusivos para perfis criados -->
+          <button type="button" id="btn-open-publish" class="btn-publish hidden">Publicar</button>
+          <button type="button" id="btn-open-manage-contents" class="btn-secondary hidden" style="max-width: 240px;">Editar conteúdos</button>
+
+          <button type="button" id="btn-logout-ask" class="btn-logout">Sair da conta</button>
+
+          <div id="logout-confirm-box" class="logout-confirm-box hidden">
+            <p class="logout-confirm-text">Tem certeza que deseja sair?</p>
+            <div class="logout-confirm-actions">
+              <button type="button" id="btn-logout-confirm" class="btn-confirm-yes">Sim, sair</button>
+              <button type="button" id="btn-logout-cancel" class="btn-confirm-no">Cancelar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tela 4: Opções de Publicação -->
+        <div id="view-publish-options" class="publish-panel hidden">
+          <div class="publish-panel-header">
+            <h2 class="publish-panel-title">Publicar</h2>
+            <button type="button" id="btn-publish-options-back" class="btn-publish-back">Voltar</button>
+          </div>
+
+          <button type="button" class="publish-option-btn" data-publish-type="Publicar Drive">
+            <span>Publicar Drive</span>
+            <span>›</span>
+          </button>
+
+          <button type="button" class="publish-option-btn" data-publish-type="Publicar Telegram">
+            <span>Publicar Telegram</span>
+            <span>›</span>
+          </button>
+
+          <button type="button" class="publish-option-btn" data-publish-type="Publicar outro tipo de link">
+            <span>Publicar outro tipo de link</span>
+            <span>›</span>
+          </button>
+        </div>
+
+        <!-- Tela 5: Buscar conteúdo com TMDB -->
+        <div id="view-publish-tmdb" class="publish-panel hidden">
+          <div class="publish-panel-header">
+            <h2 id="publish-tmdb-heading" class="publish-panel-title">Buscar no TMDB</h2>
+            <button type="button" id="btn-publish-tmdb-back" class="btn-publish-back">Voltar</button>
+          </div>
+
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input 
+              type="search" 
+              id="tmdb-publish-search-input" 
+              class="catalog-search-input" 
+              placeholder="Buscar conteúdo com TMDB..." 
+              autocomplete="off" 
+              autocorrect="off" 
+              spellcheck="false"
+              aria-label="Buscar conteúdo com TMDB"
+            >
+            <button type="button" id="tmdb-publish-clear-btn" class="clear-search-btn hidden" aria-label="Limpar busca TMDB">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+
+          <div id="tmdb-publish-results" class="tmdb-results-list"></div>
+        </div>
+
+        <!-- Tela 6: Adicionar / Editar links e temporadas -->
+        <div id="view-publish-links" class="publish-panel hidden">
+          <div class="publish-panel-header">
+            <h2 id="publish-links-heading" class="publish-panel-title">Links</h2>
+            <button type="button" id="btn-publish-links-back" class="btn-publish-back">Voltar</button>
+          </div>
+
+          <div id="selected-media-preview" class="selected-media-card"></div>
+
+          <!-- Seletor de categoria visível ao editar conteúdo existente -->
+          <div id="edit-category-switcher" class="category-switcher-row hidden">
+            <button type="button" class="category-pill-btn" data-cat="Publicar Drive">Drive</button>
+            <button type="button" class="category-pill-btn" data-cat="Publicar Telegram">Telegram</button>
+            <button type="button" class="category-pill-btn" data-cat="Publicar outro tipo de link">Outro link</button>
+          </div>
+
+          <!-- Botão exclusivo para séries -->
+          <button type="button" id="btn-only-seasons-mode" class="btn-seasons-mode hidden">
+            Apenas adicionar as temporadas
+          </button>
+
+          <!-- Modo padrão de caixinhas de link -->
+          <div id="standard-links-section" class="publish-panel">
+            <div id="standard-links-list" class="link-box-list"></div>
+            <button type="button" id="btn-add-standard-link" class="btn-add-box">+ Adicionar caixinha</button>
+          </div>
+
+          <!-- Modo automático de temporadas e episódios para séries -->
+          <div id="seasons-generator-section" class="publish-panel hidden">
+            <div class="generator-bar">
+              <input 
+                type="number" 
+                id="seasons-count-input" 
+                class="generator-number-input" 
+                min="1" 
+                max="100" 
+                placeholder="Quantidade de temporadas (ex: 5)"
+              >
+              <button type="button" id="btn-generate-seasons" class="btn-generate-small">Gerar</button>
+            </div>
+
+            <div id="seasons-cards-container" class="seasons-list"></div>
+
+            <button type="button" id="btn-add-one-season" class="btn-add-box">+ Adicionar temporada</button>
+          </div>
+
+          <p id="publish-links-feedback" class="publish-validation-alert hidden"></p>
+
+          <button type="button" id="btn-submit-publish-flow" class="btn-primary">Publicar</button>
+
+          <div id="publish-confirm-box" class="publish-confirm-modal hidden">
+            <p id="publish-confirm-title" class="publish-confirm-title">Confirmar publicação?</p>
+            <p id="publish-confirm-summary" class="publish-confirm-sub"></p>
+            <div class="publish-confirm-buttons">
+              <button type="button" id="btn-confirm-publish-yes" class="btn-primary" style="margin-top:0;">Confirmar</button>
+              <button type="button" id="btn-confirm-publish-edit" class="btn-secondary">Editar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tela 7: Gerenciar (Editar / Excluir conteúdos publicados) -->
+        <div id="view-manage-contents" class="publish-panel hidden">
+          <div class="publish-panel-header">
+            <h2 class="publish-panel-title">Editar conteúdos</h2>
+            <button type="button" id="btn-manage-contents-back" class="btn-publish-back">Voltar</button>
+          </div>
+
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input 
+              type="search" 
+              id="manage-search-input" 
+              class="catalog-search-input" 
+              placeholder="Buscar conteúdo para editar ou excluir..." 
+              autocomplete="off" 
+              autocorrect="off" 
+              spellcheck="false"
+              aria-label="Buscar conteúdo publicado"
+            >
+            <button type="button" id="manage-clear-search" class="clear-search-btn hidden" aria-label="Limpar busca">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+
+          <div id="manage-action-confirm-box" class="publish-confirm-modal hidden">
+            <p id="manage-action-confirm-title" class="publish-confirm-title">Confirmar ação?</p>
+            <p id="manage-action-confirm-sub" class="publish-confirm-sub"></p>
+            <div class="publish-confirm-buttons">
+              <button type="button" id="btn-manage-confirm-yes" class="btn-primary" style="margin-top:0;">Sim</button>
+              <button type="button" id="btn-manage-confirm-no" class="btn-secondary">Cancelar</button>
+            </div>
+          </div>
+
+          <div id="manage-contents-grid" class="manage-grid"></div>
+        </div>
+      </div>
+
+      <footer class="profile-footer">v29</footer>
+    </section>
+  </main>
+
+  <!-- Modal de Detalhes / Assistir Conteúdo -->
+  <div id="watch-modal-backdrop" class="watch-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Detalhes do conteúdo">
+    <div id="watch-modal-card" class="watch-modal-card">
+      <div class="watch-modal-banner-wrap">
+        <img id="watch-modal-banner" class="watch-modal-banner-img" src="" alt="">
+        <div class="watch-modal-top-actions">
+          <button type="button" id="btn-watch-copy-link" class="watch-modal-icon-btn" title="Copiar link do conteúdo" aria-label="Copiar link do conteúdo">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            <span id="watch-copy-link-label">Copiar link</span>
+          </button>
+
+          <button type="button" id="btn-watch-modal-close" class="watch-modal-icon-btn" aria-label="Fechar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div id="watch-modal-banner-overlay" class="watch-modal-banner-gradient"></div>
+      </div>
+
+      <div class="watch-modal-body">
+        <div id="watch-modal-meta" class="watch-modal-meta-row"></div>
+        <div id="watch-modal-synopsis" class="watch-synopsis-box hidden"></div>
+        <div id="watch-modal-links" class="watch-links-section"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu inferior fixo com ícones originais -->
+  <nav class="bottom-nav" aria-label="Navegação principal">
+    <button type="button" class="nav-item active" data-target="tab-inicio" aria-pressed="true">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z" />
+      </svg>
+      <span class="nav-label">Início</span>
+    </button>
+
+    <button type="button" class="nav-item" data-target="tab-catalogo" aria-pressed="false">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+      </svg>
+      <span class="nav-label">Catálogo</span>
+    </button>
+
+    <button type="button" class="nav-item" data-target="tab-perfil" aria-pressed="false">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+      </svg>
+      <span class="nav-label">Perfil</span>
+    </button>
+  </nav>
+
+  <!-- Firebase + Firestore + TMDB + Pesquisa Tolerante + Autenticação + Modal Assistir + Histórico -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { 
+      getAuth, 
+      signInWithEmailAndPassword, 
+      createUserWithEmailAndPassword, 
+      updateProfile, 
+      signInAnonymously, 
+      onAuthStateChanged, 
+      signOut 
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      doc,
+      getDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    (() => {
+      const firebaseConfig = {
+        apiKey: "AIzaSyAo_Fz-kmD8I9fNHs_XplPpKk2-g0iL8is",
+        authDomain: "cinex-13c21.firebaseapp.com",
+        projectId: "cinex-13c21",
+        storageBucket: "cinex-13c21.firebasestorage.app",
+        messagingSenderId: "166377657630",
+        appId: "1:166377657630:web:4f902fdab272d8c1fca50f"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+
+      const SHARE_BASE_URL = "https://cinerave.netlify.app";
+      const TMDB_API_KEY = "d0f7e2c414b1efff7b000ae9b681ed1b";
+      const TMDB_READ_TOKEN = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJkMGY3ZTJjNDE0YjFlZmZmN2IwMDBhZTliNjgxZWQxYiIsIm5iZiI6MTc0OTMzNDk4Mi42MTUsInN1YiI6IjY4NDRiYmM2MWQ2YzRhNDc0ZWJiMmI3ZiIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.RsV2Jfs-ud1Pw3PLx6DG2EjCmX00lp284qyXPL8_aGg";
+
+      const LOCAL_CATALOG_KEY = 'cinex_local_catalog_cache_v1';
+
+      function saveLocalCatalogCache(items) {
+        try {
+          localStorage.setItem(LOCAL_CATALOG_KEY, JSON.stringify(items));
+        } catch {}
+      }
+
+      function getLocalCatalogCache() {
+        try {
+          const raw = localStorage.getItem(LOCAL_CATALOG_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      window.cinexServices = {
+        firebaseApp: app,
+        auth,
+        db,
+        tmdb: {
+          apiKey: TMDB_API_KEY,
+          readAccessToken: TMDB_READ_TOKEN,
+          baseUrl: "https://api.themoviedb.org/3",
+          imageBaseUrl: "https://image.tmdb.org/t/p"
+        }
+      };
+
+      /* --- CONTROLE DE HISTÓRICO (BOTÃO VOLTAR DO NAVEGADOR) --- */
+      let activeTabId = 'tab-inicio';
+      let currentAuthMode = 'login';
+      let activeWatchItem = null;
+      let activeSeeMoreCarousel = null;
+      let pendingDeepLinkId = new URLSearchParams(window.location.search).get('c') || '';
+      let isRestoringHistory = false;
+
+      function getCurrentHistoryState() {
+        return {
+          tab: activeTabId,
+          authMode: currentAuthMode,
+          watchId: activeWatchItem ? activeWatchItem.id : null,
+          seeMoreId: activeSeeMoreCarousel ? activeSeeMoreCarousel.id : null
+        };
+      }
+
+      function pushAppHistoryState(replace = false) {
+        if (isRestoringHistory) return;
+        const state = getCurrentHistoryState();
+        const url = new URL(window.location.href);
+        if (state.watchId) {
+          url.searchParams.set('c', state.watchId);
+        } else {
+          url.searchParams.delete('c');
+        }
+        try {
+          if (replace) {
+            window.history.replaceState(state, '', url.toString());
+          } else {
+            window.history.pushState(state, '', url.toString());
+          }
+        } catch {}
+      }
+
+      /* --- NAVEGAÇÃO ENTRE ABAS E LOGO --- */
+      const navItems = document.querySelectorAll('.nav-item');
+      const tabViews = document.querySelectorAll('.tab-view');
+      const logoBtn = document.getElementById('header-logo-btn');
+
+      function switchTab(targetId, scrollToTop = false, skipHistory = false) {
+        const changed = activeTabId !== targetId;
+        activeTabId = targetId;
+
+        navItems.forEach((btn) => {
+          const isTarget = btn.getAttribute('data-target') === targetId;
+          btn.classList.toggle('active', isTarget);
+          btn.setAttribute('aria-pressed', isTarget ? 'true' : 'false');
+        });
+
+        tabViews.forEach((tab) => {
+          const isTarget = tab.id === targetId;
+          tab.classList.toggle('active', isTarget);
+          if (isTarget && scrollToTop) {
+            tab.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+
+        if (changed && !skipHistory) {
+          pushAppHistoryState(false);
+        }
+      }
+
+      navItems.forEach((item) => {
+        item.addEventListener('click', () => {
+          const targetId = item.getAttribute('data-target');
+          switchTab(targetId, false);
+        });
+      });
+
+      if (logoBtn) {
+        logoBtn.addEventListener('click', () => {
+          closeSeeMorePage(true);
+          switchTab('tab-inicio', true);
+        });
+      }
+
+      /* --- MODAL DE DETALHES / ASSISTIR CONTEÚDO --- */
+      const watchModalBackdrop = document.getElementById('watch-modal-backdrop');
+      const watchModalCard = document.getElementById('watch-modal-card');
+      const watchModalBanner = document.getElementById('watch-modal-banner');
+      const watchModalBannerOverlay = document.getElementById('watch-modal-banner-overlay');
+      const watchModalMeta = document.getElementById('watch-modal-meta');
+      const watchModalSynopsis = document.getElementById('watch-modal-synopsis');
+      const watchModalLinks = document.getElementById('watch-modal-links');
+      const btnWatchModalClose = document.getElementById('btn-watch-modal-close');
+      const btnWatchCopyLink = document.getElementById('btn-watch-copy-link');
+      const watchCopyLinkLabel = document.getElementById('watch-copy-link-label');
+      let watchCopyTimeout = null;
+
+      function buildShortShareUrl(itemId) {
+        if (!itemId) return SHARE_BASE_URL;
+        return `${SHARE_BASE_URL}/?c=${encodeURIComponent(itemId)}`;
+      }
+
+      function closeWatchModal(skipHistory = false) {
+        if (!activeWatchItem && watchModalBackdrop.classList.contains('hidden')) return;
+        activeWatchItem = null;
+        watchModalBackdrop.classList.add('hidden');
+        if (!skipHistory) {
+          pushAppHistoryState(false);
+        }
+      }
+
+      function renderWatchModalSynopsis(overviewText) {
+        watchModalSynopsis.innerHTML = '';
+        const text = (overviewText || '').trim();
+        if (!text) {
+          watchModalSynopsis.classList.add('hidden');
+          return;
+        }
+
+        const p = document.createElement('p');
+        p.className = 'watch-synopsis-text';
+        p.textContent = text;
+        watchModalSynopsis.appendChild(p);
+
+        const isLong = text.length > 165;
+        if (isLong) {
+          let expanded = false;
+          p.classList.add('clamped');
+
+          const toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.className = 'watch-synopsis-toggle';
+          toggleBtn.textContent = 'Ver mais';
+
+          toggleBtn.addEventListener('click', () => {
+            expanded = !expanded;
+            p.classList.toggle('clamped', !expanded);
+            toggleBtn.textContent = expanded ? 'Ver menos' : 'Ver mais';
+          });
+
+          watchModalSynopsis.appendChild(toggleBtn);
+        }
+
+        watchModalSynopsis.classList.remove('hidden');
+      }
+
+      function openWatchModal(item, skipHistory = false) {
+        if (!item) return;
+        activeWatchItem = item;
+        watchCopyLinkLabel.textContent = 'Copiar link';
+        btnWatchCopyLink.classList.remove('copied');
+
+        const displayTitle = item.title || item.titulo || item.name || item.original_title || 'Conteúdo';
+        const bannerUrl = resolveBackdropUrl(item);
+        const logoUrl = resolveLogoUrl(item);
+
+        watchModalBanner.src = bannerUrl || '';
+        watchModalBanner.alt = displayTitle;
+        watchModalBanner.style.display = bannerUrl ? 'block' : 'none';
+
+        watchModalBannerOverlay.innerHTML = '';
+        if (logoUrl) {
+          const logoImg = document.createElement('img');
+          logoImg.className = 'watch-modal-logo';
+          logoImg.src = logoUrl;
+          logoImg.alt = displayTitle;
+          logoImg.onerror = () => {
+            logoImg.remove();
+            const fb = document.createElement('h2');
+            fb.className = 'watch-modal-title-fallback';
+            fb.textContent = displayTitle;
+            watchModalBannerOverlay.appendChild(fb);
+          };
+          watchModalBannerOverlay.appendChild(logoImg);
+        } else {
+          const fb = document.createElement('h2');
+          fb.className = 'watch-modal-title-fallback';
+          fb.textContent = displayTitle;
+          watchModalBannerOverlay.appendChild(fb);
+        }
+
+        watchModalMeta.innerHTML = '';
+        const typeLabel = item.type === 'tv' ? 'Série' : 'Filme';
+        const typePill = document.createElement('span');
+        typePill.className = 'watch-meta-pill';
+        typePill.textContent = typeLabel;
+        watchModalMeta.appendChild(typePill);
+
+        if (item.year) {
+          const yearPill = document.createElement('span');
+          yearPill.className = 'watch-meta-pill';
+          yearPill.textContent = `Ano: ${item.year}`;
+          watchModalMeta.appendChild(yearPill);
+        }
+
+        if (itemHasSubtitled(item)) {
+          const subPill = document.createElement('span');
+          subPill.className = 'watch-meta-pill';
+          subPill.textContent = 'Legendado disponível';
+          watchModalMeta.appendChild(subPill);
+        }
+
+        const initialOverview = item.overview || item.sinopse || '';
+        renderWatchModalSynopsis(initialOverview);
+
+        if (!initialOverview && item.tmdbId && item.type) {
+          fetchTmdbDetailsForItem(item.type, item.tmdbId).then((details) => {
+            if (details.overview && activeWatchItem && activeWatchItem.id === item.id) {
+              item.overview = details.overview;
+              renderWatchModalSynopsis(details.overview);
+              if (item.id) {
+                updateDoc(doc(db, 'catalogo', item.id), { overview: details.overview }).catch(() => {});
+              }
+            }
+          });
+        }
+
+        watchModalLinks.innerHTML = '';
+
+        if (item.publishMode === 'seasons' && Array.isArray(item.seasons) && item.seasons.length > 0) {
+          item.seasons.forEach((seasonObj, sIdx) => {
+            const seasonNum = seasonObj.season || sIdx + 1;
+            const seasonBlock = document.createElement('div');
+            seasonBlock.className = 'watch-season-block';
+
+            const seasonTitle = document.createElement('div');
+            seasonTitle.className = 'watch-season-heading';
+            seasonTitle.textContent = `Temporada ${seasonNum}`;
+            seasonBlock.appendChild(seasonTitle);
+
+            const epGrid = document.createElement('div');
+            epGrid.className = 'watch-episodes-grid';
+
+            const episodes = Array.isArray(seasonObj.episodes) ? seasonObj.episodes : [];
+            episodes.forEach((epObj, eIdx) => {
+              const epNum = epObj.episode || eIdx + 1;
+              const epBtn = document.createElement('button');
+              epBtn.type = 'button';
+              epBtn.className = 'watch-ep-btn';
+
+              const epLabel = document.createElement('span');
+              epLabel.textContent = `Episódio ${epNum}`;
+              epBtn.appendChild(epLabel);
+
+              if (epObj.legendado) {
+                const badge = document.createElement('span');
+                badge.className = 'watch-sub-badge';
+                badge.textContent = 'LEG';
+                epBtn.appendChild(badge);
+              }
+
+              epBtn.addEventListener('click', () => {
+                if (epObj.url) {
+                  window.location.href = epObj.url;
+                }
+              });
+
+              epGrid.appendChild(epBtn);
+            });
+
+            seasonBlock.appendChild(epGrid);
+            watchModalLinks.appendChild(seasonBlock);
+          });
+        } else if (Array.isArray(item.links) && item.links.length > 0) {
+          const isSeriesItem = item.type === 'tv';
+          const sectionLbl = document.createElement('div');
+          sectionLbl.className = 'watch-section-label';
+          sectionLbl.textContent = isSeriesItem ? 'Episódios disponíveis' : 'Links disponíveis';
+          watchModalLinks.appendChild(sectionLbl);
+
+          item.links.forEach((linkObj, idx) => {
+            const linkBtn = document.createElement('button');
+            linkBtn.type = 'button';
+            linkBtn.className = 'watch-link-btn';
+
+            const leftText = document.createElement('span');
+            leftText.textContent = isSeriesItem ? `Episódio ${idx + 1}` : `Assistir • Opção ${idx + 1}`;
+            linkBtn.appendChild(leftText);
+
+            const badgesWrap = document.createElement('span');
+            badgesWrap.className = 'watch-link-badges';
+
+            if (linkObj.legendado) {
+              const subBadge = document.createElement('span');
+              subBadge.className = 'watch-sub-badge';
+              subBadge.textContent = 'Legendado';
+              badgesWrap.appendChild(subBadge);
+            }
+
+            const arrow = document.createElement('span');
+            arrow.textContent = '›';
+            badgesWrap.appendChild(arrow);
+
+            linkBtn.appendChild(badgesWrap);
+
+            linkBtn.addEventListener('click', () => {
+              if (linkObj.url) {
+                window.location.href = linkObj.url;
+              }
+            });
+
+            watchModalLinks.appendChild(linkBtn);
+          });
+        } else {
+          const emptyMsg = document.createElement('p');
+          emptyMsg.className = 'tmdb-status-msg';
+          emptyMsg.textContent = 'Nenhum link disponível no momento.';
+          watchModalLinks.appendChild(emptyMsg);
+        }
+
+        watchModalBackdrop.classList.remove('hidden');
+        watchModalCard.scrollTop = 0;
+
+        if (!skipHistory) {
+          pushAppHistoryState(false);
+        }
+      }
+
+      btnWatchModalClose.addEventListener('click', () => {
+        closeWatchModal(false);
+      });
+
+      watchModalBackdrop.addEventListener('click', (e) => {
+        if (e.target === watchModalBackdrop) {
+          closeWatchModal(false);
+        }
+      });
+
+      btnWatchCopyLink.addEventListener('click', async () => {
+        if (!activeWatchItem) return;
+        const shareUrl = buildShortShareUrl(activeWatchItem.id);
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+        } catch {
+          const tempInput = document.createElement('input');
+          tempInput.value = shareUrl;
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempInput);
+        }
+
+        btnWatchCopyLink.classList.add('copied');
+        watchCopyLinkLabel.textContent = 'Copiado!';
+
+        if (watchCopyTimeout) clearTimeout(watchCopyTimeout);
+        watchCopyTimeout = setTimeout(() => {
+          btnWatchCopyLink.classList.remove('copied');
+          watchCopyLinkLabel.textContent = 'Copiar link';
+        }, 1800);
+      });
+
+      async function resolveDeepLinkIfNeeded() {
+        if (!pendingDeepLinkId) return;
+        const targetId = pendingDeepLinkId;
+        const foundLocal = catalogItems.find((item) => item.id === targetId);
+        if (foundLocal) {
+          pendingDeepLinkId = '';
+          openWatchModal(foundLocal, true);
+          pushAppHistoryState(true);
+          return;
+        }
+
+        try {
+          const snap = await getDoc(doc(db, 'catalogo', targetId));
+          if (snap.exists()) {
+            pendingDeepLinkId = '';
+            const loaded = { id: snap.id, ...snap.data() };
+            openWatchModal(loaded, true);
+            pushAppHistoryState(true);
+          }
+        } catch {}
+      }
+
+      /* --- CATÁLOGO E INÍCIO (FIREBASE FIRESTORE + DESTAQUE 5S + CARROSSÉIS) --- */
+      const catalogSearchInput = document.getElementById('catalog-search-input');
+      const catalogClearBtn = document.getElementById('catalog-clear-search');
+      const catalogGenreSelect = document.getElementById('catalog-genre-select');
+      const catalogSubtitledOnlyCheckbox = document.getElementById('catalog-subtitled-only');
+      const catalogSeriesOnlyCheckbox = document.getElementById('catalog-series-only');
+      const chipSubtitledOnly = document.getElementById('chip-subtitled-only');
+      const chipSeriesOnly = document.getElementById('chip-series-only');
+      const btnResetCatalogFilters = document.getElementById('btn-reset-catalog-filters');
+      const catalogSearchHint = document.getElementById('catalog-search-hint');
+      const catalogGrid = document.getElementById('catalog-grid');
+      const homeContainer = document.getElementById('home-container');
+      const heroCarousel = document.getElementById('hero-carousel');
+      const homeCarouselsStack = document.getElementById('home-carousels-stack');
+      const carouselSeeMorePage = document.getElementById('carousel-see-more-page');
+      const carouselSeeMoreTitle = document.getElementById('carousel-see-more-title');
+      const carouselFourGrid = document.getElementById('carousel-four-grid');
+      const btnCarouselSeeMoreBack = document.getElementById('btn-carousel-see-more-back');
+      const tabInicioView = document.getElementById('tab-inicio');
+
+      let catalogItems = [];
+      let latestHomeCarousels = [];
+      let heroRotationInterval = null;
+      let currentHeroIndex = 0;
+      const enrichedTmdbCache = new Map();
+
+      const ALL_TMDB_GENRES = [
+        { id: 28, name: 'Ação' },
+        { id: 10759, name: 'Ação e Aventura' },
+        { id: 12, name: 'Aventura' },
+        { id: 16, name: 'Animação' },
+        { id: 35, name: 'Comédia' },
+        { id: 80, name: 'Crime' },
+        { id: 99, name: 'Documentário' },
+        { id: 18, name: 'Drama' },
+        { id: 10751, name: 'Família' },
+        { id: 14, name: 'Fantasia' },
+        { id: 36, name: 'História' },
+        { id: 27, name: 'Terror' },
+        { id: 10762, name: 'Infantil' },
+        { id: 10402, name: 'Música' },
+        { id: 9648, name: 'Mistério' },
+        { id: 10763, name: 'Notícias' },
+        { id: 10764, name: 'Reality' },
+        { id: 10749, name: 'Romance' },
+        { id: 878, name: 'Ficção científica' },
+        { id: 10765, name: 'Sci-Fi e Fantasia' },
+        { id: 10766, name: 'Novela' },
+        { id: 10767, name: 'Talk Show' },
+        { id: 53, name: 'Suspense' },
+        { id: 10752, name: 'Guerra' },
+        { id: 10768, name: 'Guerra e Política' },
+        { id: 37, name: 'Faroeste' }
+      ];
+
+      function populateGenreDropdown() {
+        if (!catalogGenreSelect) return;
+        ALL_TMDB_GENRES.forEach((g) => {
+          const opt = document.createElement('option');
+          opt.value = String(g.id);
+          opt.textContent = g.name;
+          catalogGenreSelect.appendChild(opt);
+        });
+      }
+      populateGenreDropdown();
+
+      /* Ordem embaralhada por pessoa/sessão para os carrosséis diversos após os 3 fixos */
+      const DIVERSE_CAROUSEL_TEMPLATES = [
+        { id: 'diverse-subtitled', title: 'Legendados', filter: (item) => itemHasSubtitled(item) },
+        { id: 'diverse-movies', title: 'Filmes em alta', filter: (item) => item.type !== 'tv' },
+        { id: 'diverse-action', title: 'Ação e Aventura', filter: (item) => itemMatchesGenre(item, 28) || itemMatchesGenre(item, 10759) || itemMatchesGenre(item, 12) },
+        { id: 'diverse-comedy', title: 'Comédia', filter: (item) => itemMatchesGenre(item, 35) },
+        { id: 'diverse-scifi', title: 'Ficção Científica e Fantasia', filter: (item) => itemMatchesGenre(item, 878) || itemMatchesGenre(item, 10765) || itemMatchesGenre(item, 14) },
+        { id: 'diverse-drama', title: 'Drama', filter: (item) => itemMatchesGenre(item, 18) },
+        { id: 'diverse-horror', title: 'Terror e Suspense', filter: (item) => itemMatchesGenre(item, 27) || itemMatchesGenre(item, 53) },
+        { id: 'diverse-animation', title: 'Animação e Família', filter: (item) => itemMatchesGenre(item, 16) || itemMatchesGenre(item, 10751) },
+        { id: 'diverse-crime', title: 'Crime e Mistério', filter: (item) => itemMatchesGenre(item, 80) || itemMatchesGenre(item, 9648) },
+        { id: 'diverse-romance', title: 'Romance', filter: (item) => itemMatchesGenre(item, 10749) }
+      ];
+
+      function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      const sessionDiverseOrder = shuffleArray(DIVERSE_CAROUSEL_TEMPLATES);
+
+      function normalizeText(str) {
+        if (!str) return '';
+        return String(str)
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[._\-:/\\,;!?'’"()[\]{}]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function compactText(str) {
+        return normalizeText(str).replace(/\s+/g, '');
+      }
+
+      function levenshteinDistance(a, b) {
+        if (a === b) return 0;
+        if (!a.length) return b.length;
+        if (!b.length) return a.length;
+
+        const matrix = Array.from({ length: b.length + 1 }, (_, i) => [i]);
+        for (let j = 0; j <= a.length; j++) {
+          matrix[0][j] = j;
+        }
+
+        for (let i = 1; i <= b.length; i++) {
+          for (let j = 1; j <= a.length; j++) {
+            const cost = b.charAt(i - 1) === a.charAt(j - 1) ? 0 : 1;
+            matrix[i][j] = Math.min(
+              matrix[i - 1][j] + 1,
+              matrix[i][j - 1] + 1,
+              matrix[i - 1][j - 1] + cost
+            );
+          }
+        }
+        return matrix[b.length][a.length];
+      }
+
+      function getCandidateTitles(item) {
+        const candidates = [
+          item.title,
+          item.titulo,
+          item.name,
+          item.nome,
+          item.original_title,
+          item.originalTitle,
+          item.original_name,
+          item.titulo_ingles,
+          item.english_title
+        ];
+
+        if (Array.isArray(item.aliases)) {
+          candidates.push(...item.aliases);
+        }
+
+        return candidates.filter((val) => typeof val === 'string' && val.trim().length > 0);
+      }
+
+      function evaluateItemMatch(item, query) {
+        const normQuery = normalizeText(query);
+        const compQuery = compactText(query);
+        if (!normQuery) {
+          return { matched: true, score: 1, matchedTitle: '', isFuzzy: false };
+        }
+
+        const queryTokens = normQuery.split(' ').filter(Boolean);
+        const titles = getCandidateTitles(item);
+        let bestScore = 0;
+        let bestTitle = '';
+        let bestIsFuzzy = false;
+
+        for (const rawTitle of titles) {
+          const normTitle = normalizeText(rawTitle);
+          const compTitle = compactText(rawTitle);
+          if (!normTitle) continue;
+
+          if (normTitle === normQuery || compTitle === compQuery) {
+            return { matched: true, score: 1.0, matchedTitle: rawTitle, isFuzzy: false };
+          }
+
+          if (normTitle.startsWith(normQuery) || compTitle.startsWith(compQuery)) {
+            if (0.95 > bestScore) {
+              bestScore = 0.95;
+              bestTitle = rawTitle;
+              bestIsFuzzy = false;
+            }
+            continue;
+          }
+
+          if (normTitle.includes(normQuery) || compTitle.includes(compQuery)) {
+            if (0.9 > bestScore) {
+              bestScore = 0.9;
+              bestTitle = rawTitle;
+              bestIsFuzzy = false;
+            }
+            continue;
+          }
+
+          const titleWords = normTitle.split(' ').filter(Boolean);
+          let tokenScoreSum = 0;
+          let allTokensMatched = true;
+
+          for (const qToken of queryTokens) {
+            let bestTokenSim = 0;
+            for (const tWord of titleWords) {
+              if (tWord.startsWith(qToken) || tWord.includes(qToken)) {
+                bestTokenSim = Math.max(bestTokenSim, 0.88);
+              } else {
+                const maxLen = Math.max(qToken.length, tWord.length);
+                const dist = levenshteinDistance(qToken, tWord);
+                const sim = 1 - dist / maxLen;
+                const allowedErrors = qToken.length <= 4 ? 1 : qToken.length <= 7 ? 2 : 3;
+                if (dist <= allowedErrors && sim >= 0.55) {
+                  bestTokenSim = Math.max(bestTokenSim, sim * 0.85);
+                }
+              }
+            }
+
+            if (bestTokenSim === 0) {
+              allTokensMatched = false;
+              break;
+            }
+            tokenScoreSum += bestTokenSim;
+          }
+
+          if (allTokensMatched && queryTokens.length > 0) {
+            const avgScore = tokenScoreSum / queryTokens.length;
+            if (avgScore > bestScore) {
+              bestScore = avgScore;
+              bestTitle = rawTitle;
+              bestIsFuzzy = true;
+            }
+          }
+
+          const maxCompLen = Math.max(compQuery.length, compTitle.length);
+          const fullDist = levenshteinDistance(compQuery, compTitle);
+          const fullSim = 1 - fullDist / maxCompLen;
+          if (fullSim >= 0.58 && fullSim * 0.82 > bestScore) {
+            bestScore = fullSim * 0.82;
+            bestTitle = rawTitle;
+            bestIsFuzzy = true;
+          }
+        }
+
+        return {
+          matched: bestScore >= 0.52,
+          score: bestScore,
+          matchedTitle: bestTitle,
+          isFuzzy: bestIsFuzzy
+        };
+      }
+
+      function resolvePosterUrl(item) {
+        const rawPoster = item.poster || item.posterUrl || item.poster_path || item.capa || '';
+        if (!rawPoster) return '';
+        if (rawPoster.startsWith('http://') || rawPoster.startsWith('https://')) {
+          return rawPoster;
+        }
+        if (rawPoster.startsWith('/')) {
+          return `https://image.tmdb.org/t/p/w500${rawPoster}`;
+        }
+        return rawPoster;
+      }
+
+      function resolveBackdropUrl(item) {
+        const rawBackdrop = item.backdrop || item.backdropUrl || item.backdrop_path || resolvePosterUrl(item);
+        if (!rawBackdrop) return '';
+        if (rawBackdrop.startsWith('http://') || rawBackdrop.startsWith('https://')) {
+          return rawBackdrop;
+        }
+        if (rawBackdrop.startsWith('/')) {
+          return `https://image.tmdb.org/t/p/w1280${rawBackdrop}`;
+        }
+        return rawBackdrop;
+      }
+
+      function resolveLogoUrl(item) {
+        const rawLogo = item.logo || item.logoUrl || item.logo_path || '';
+        if (!rawLogo) return '';
+        if (rawLogo.startsWith('http://') || rawLogo.startsWith('https://')) return rawLogo;
+        if (rawLogo.startsWith('/')) return `https://image.tmdb.org/t/p/w500${rawLogo}`;
+        return rawLogo;
+      }
+
+      function itemHasSubtitled(item) {
+        if (item.hasSubtitled === true) return true;
+        if (Array.isArray(item.links) && item.links.some((l) => Boolean(l && l.legendado))) {
+          return true;
+        }
+        if (Array.isArray(item.seasons)) {
+          for (const s of item.seasons) {
+            if (Array.isArray(s.episodes) && s.episodes.some((ep) => Boolean(ep && ep.legendado))) {
+              return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      function itemMatchesGenre(item, genreIdStr) {
+        if (!genreIdStr) return true;
+        const targetId = Number(genreIdStr);
+        if (Array.isArray(item.genreIds) && item.genreIds.some((id) => Number(id) === targetId)) {
+          return true;
+        }
+        if (Array.isArray(item.genres) && item.genres.some((g) => Number(g && g.id) === targetId)) {
+          return true;
+        }
+        return false;
+      }
+
+      async function fetchTmdbDetailsForItem(mediaType, tmdbId) {
+        if (!mediaType || !tmdbId) return { genreIds: [], genres: [], overview: '' };
+        const cacheKey = `${mediaType}_${tmdbId}`;
+        if (enrichedTmdbCache.has(cacheKey)) return enrichedTmdbCache.get(cacheKey);
+        try {
+          const res = await fetch(`https://api.themoviedb.org/3/${mediaType}/${tmdbId}?language=pt-BR`, {
+            headers: {
+              Authorization: `Bearer ${TMDB_READ_TOKEN}`,
+              'Content-Type': 'application/json;charset=utf-8'
+            }
+          });
+          if (!res.ok) return { genreIds: [], genres: [], overview: '' };
+          const data = await res.json();
+          const genres = Array.isArray(data.genres) ? data.genres : [];
+          const genreIds = genres.map((g) => g.id);
+          const overview = typeof data.overview === 'string' ? data.overview : '';
+          const result = { genreIds, genres, overview };
+          enrichedTmdbCache.set(cacheKey, result);
+          return result;
+        } catch {
+          return { genreIds: [], genres: [], overview: '' };
+        }
+      }
+
+      async function enrichMissingGenresFromTmdb(items) {
+        const missing = items.filter(
+          (item) => item.tmdbId && item.type && (!Array.isArray(item.genreIds) || item.genreIds.length === 0)
+        );
+        if (missing.length === 0) return;
+
+        let changed = false;
+        for (const item of missing) {
+          const { genreIds, genres, overview } = await fetchTmdbDetailsForItem(item.type, item.tmdbId);
+          if (genreIds.length > 0 || overview) {
+            if (genreIds.length > 0) {
+              item.genreIds = genreIds;
+              item.genres = genres;
+            }
+            if (overview && !item.overview) {
+              item.overview = overview;
+            }
+            changed = true;
+            if (item.id) {
+              const patch = {};
+              if (genreIds.length > 0) {
+                patch.genreIds = genreIds;
+                patch.genres = genres;
+              }
+              if (overview) patch.overview = overview;
+              updateDoc(doc(db, 'catalogo', item.id), patch).catch(() => {});
+            }
+          }
+        }
+        if (changed) {
+          saveLocalCatalogCache(catalogItems);
+          renderHomeContent();
+          renderCatalogGrid(catalogSearchInput ? catalogSearchInput.value : '');
+        }
+      }
+
+      function buildPosterLogoCard(item) {
+        const displayTitle = item.title || item.titulo || item.name || item.original_title || 'Conteúdo';
+        const posterUrl = resolvePosterUrl(item);
+
+        const card = document.createElement('article');
+        card.className = 'poster-card';
+        card.setAttribute('aria-label', displayTitle);
+
+        card.addEventListener('click', () => {
+          openWatchModal(item);
+        });
+
+        if (posterUrl) {
+          const img = document.createElement('img');
+          img.className = 'catalog-poster';
+          img.src = posterUrl;
+          img.alt = displayTitle;
+          img.loading = 'lazy';
+          img.onerror = () => {
+            img.remove();
+            const fallback = document.createElement('div');
+            fallback.className = 'catalog-poster-fallback';
+            fallback.textContent = displayTitle;
+            card.appendChild(fallback);
+          };
+          card.appendChild(img);
+        } else {
+          const fallback = document.createElement('div');
+          fallback.className = 'catalog-poster-fallback';
+          fallback.textContent = displayTitle;
+          card.appendChild(fallback);
+        }
+
+        return card;
+      }
+
+      function setHeroSlide(index) {
+        if (!heroCarousel) return;
+        const slides = heroCarousel.querySelectorAll('.hero-slide');
+        const dots = heroCarousel.querySelectorAll('.hero-dot');
+        if (slides.length === 0) return;
+
+        currentHeroIndex = ((index % slides.length) + slides.length) % slides.length;
+        slides.forEach((slide, i) => slide.classList.toggle('active', i === currentHeroIndex));
+        dots.forEach((dot, i) => dot.classList.toggle('active', i === currentHeroIndex));
+      }
+
+      function startHeroRotation(totalSlides) {
+        if (heroRotationInterval) {
+          clearInterval(heroRotationInterval);
+          heroRotationInterval = null;
+        }
+        if (totalSlides <= 1) return;
+
+        heroRotationInterval = setInterval(() => {
+          setHeroSlide(currentHeroIndex + 1);
+        }, 5000);
+      }
+
+      function openSeeMorePage(carouselData, skipHistory = false) {
+        if (!carouselData || !carouselSeeMorePage || !carouselFourGrid) return;
+        activeSeeMoreCarousel = carouselData;
+        carouselSeeMoreTitle.textContent = carouselData.title;
+        carouselFourGrid.innerHTML = '';
+
+        const frag = document.createDocumentFragment();
+        carouselData.items.forEach((item) => {
+          frag.appendChild(buildPosterLogoCard(item));
+        });
+        carouselFourGrid.appendChild(frag);
+
+        homeContainer.classList.add('hidden');
+        carouselSeeMorePage.classList.remove('hidden');
+        if (tabInicioView) tabInicioView.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (!skipHistory) {
+          pushAppHistoryState(false);
+        }
+      }
+
+      function closeSeeMorePage(skipHistory = false) {
+        if (!activeSeeMoreCarousel && (!carouselSeeMorePage || carouselSeeMorePage.classList.contains('hidden'))) return;
+        activeSeeMoreCarousel = null;
+        if (carouselSeeMorePage) carouselSeeMorePage.classList.add('hidden');
+        if (homeContainer && catalogItems.length > 0) {
+          homeContainer.classList.remove('hidden');
+        }
+        if (!skipHistory) {
+          pushAppHistoryState(false);
+        }
+      }
+
+      if (btnCarouselSeeMoreBack) {
+        btnCarouselSeeMoreBack.addEventListener('click', () => {
+          closeSeeMorePage(false);
+        });
+      }
+
+      function renderHomeContent() {
+        if (!homeContainer || !heroCarousel || !homeCarouselsStack) return;
+
+        if (catalogItems.length === 0) {
+          homeContainer.classList.add('hidden');
+          if (carouselSeeMorePage) carouselSeeMorePage.classList.add('hidden');
+          if (heroRotationInterval) {
+            clearInterval(heroRotationInterval);
+            heroRotationInterval = null;
+          }
+          return;
+        }
+
+        if (!activeSeeMoreCarousel) {
+          homeContainer.classList.remove('hidden');
+        }
+
+        const sortedRecent = [...catalogItems].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        const top10Hero = sortedRecent.slice(0, 10);
+
+        heroCarousel.innerHTML = '';
+        currentHeroIndex = 0;
+
+        top10Hero.forEach((item, idx) => {
+          const displayTitle = item.title || item.titulo || item.name || item.original_title || 'Conteúdo';
+          const bannerUrl = resolveBackdropUrl(item);
+          const logoUrl = resolveLogoUrl(item);
+
+          const slide = document.createElement('div');
+          slide.className = `hero-slide${idx === 0 ? ' active' : ''}`;
+          slide.addEventListener('click', () => {
+            openWatchModal(item);
+          });
+
+          if (bannerUrl) {
+            const bannerImg = document.createElement('img');
+            bannerImg.className = 'hero-banner-img';
+            bannerImg.src = bannerUrl;
+            bannerImg.alt = displayTitle;
+            slide.appendChild(bannerImg);
+          }
+
+          const overlay = document.createElement('div');
+          overlay.className = 'hero-overlay';
+
+          if (logoUrl) {
+            const logoImg = document.createElement('img');
+            logoImg.className = 'hero-logo-img';
+            logoImg.src = logoUrl;
+            logoImg.alt = displayTitle;
+            logoImg.onerror = () => {
+              logoImg.remove();
+              const fb = document.createElement('div');
+              fb.className = 'hero-logo-fallback';
+              fb.textContent = displayTitle;
+              overlay.insertBefore(fb, overlay.firstChild);
+            };
+            overlay.appendChild(logoImg);
+          } else {
+            const fb = document.createElement('div');
+            fb.className = 'hero-logo-fallback';
+            fb.textContent = displayTitle;
+            overlay.appendChild(fb);
+          }
+
+          slide.appendChild(overlay);
+          heroCarousel.appendChild(slide);
+        });
+
+        if (top10Hero.length > 1) {
+          const dotsWrap = document.createElement('div');
+          dotsWrap.className = 'hero-dots';
+          top10Hero.forEach((_, idx) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = `hero-dot${idx === 0 ? ' active' : ''}`;
+            dot.setAttribute('aria-label', `Destaque ${idx + 1}`);
+            dot.addEventListener('click', (e) => {
+              e.stopPropagation();
+              setHeroSlide(idx);
+              startHeroRotation(top10Hero.length);
+            });
+            dotsWrap.appendChild(dot);
+          });
+          heroCarousel.appendChild(dotsWrap);
+        }
+
+        startHeroRotation(top10Hero.length);
+
+        /* Monta os 3 carrosséis fixos no topo + carrosséis diversos aleatórios por pessoa */
+        const currentYear = String(new Date().getFullYear());
+        const fixedCarousels = [
+          {
+            id: 'fixed-recent',
+            title: 'Conteúdo recente',
+            items: sortedRecent
+          },
+          {
+            id: 'fixed-series',
+            title: 'Séries',
+            items: sortedRecent.filter((item) => item.type === 'tv')
+          },
+          {
+            id: `fixed-year-${currentYear}`,
+            title: `Lançamentos de ${currentYear}`,
+            items: sortedRecent.filter((item) => item.type !== 'tv' && String(item.year || '').trim() === currentYear)
+          }
+        ];
+
+        const diverseCarousels = sessionDiverseOrder.map((tpl) => ({
+          id: tpl.id,
+          title: tpl.title,
+          items: sortedRecent.filter(tpl.filter)
+        }));
+
+        const allCarousels = [...fixedCarousels, ...diverseCarousels].filter((c) => c.items.length > 0);
+        latestHomeCarousels = allCarousels;
+
+        homeCarouselsStack.innerHTML = '';
+        const stackFragment = document.createDocumentFragment();
+
+        allCarousels.forEach((carousel) => {
+          const section = document.createElement('div');
+          section.className = 'recent-section';
+
+          const header = document.createElement('div');
+          header.className = 'recent-section-header';
+
+          const titleEl = document.createElement('h2');
+          titleEl.className = 'recent-section-title';
+          titleEl.textContent = carousel.title;
+
+          const seeMoreBtn = document.createElement('button');
+          seeMoreBtn.type = 'button';
+          seeMoreBtn.className = 'btn-see-more';
+          seeMoreBtn.textContent = 'Ver mais';
+          seeMoreBtn.addEventListener('click', () => {
+            openSeeMorePage(carousel, false);
+          });
+
+          header.appendChild(titleEl);
+          header.appendChild(seeMoreBtn);
+
+          const row = document.createElement('div');
+          row.className = 'recent-row';
+          row.setAttribute('aria-label', carousel.title);
+
+          const rowFragment = document.createDocumentFragment();
+          carousel.items.forEach((item) => {
+            rowFragment.appendChild(buildPosterLogoCard(item));
+          });
+          row.appendChild(rowFragment);
+
+          section.appendChild(header);
+          section.appendChild(row);
+          stackFragment.appendChild(section);
+        });
+
+        homeCarouselsStack.appendChild(stackFragment);
+
+        if (activeSeeMoreCarousel) {
+          const updatedCarousel = allCarousels.find((c) => c.id === activeSeeMoreCarousel.id);
+          if (updatedCarousel) {
+            openSeeMorePage(updatedCarousel, true);
+          } else {
+            closeSeeMorePage(true);
+          }
+        }
+      }
+
+      function renderCatalogGrid(query = '') {
+        if (!catalogGrid) return;
+        catalogGrid.innerHTML = '';
+
+        const trimmedQuery = query.trim();
+        const selectedGenre = catalogGenreSelect ? catalogGenreSelect.value : '';
+        const onlySubtitled = catalogSubtitledOnlyCheckbox ? catalogSubtitledOnlyCheckbox.checked : false;
+        const onlySeries = catalogSeriesOnlyCheckbox ? catalogSeriesOnlyCheckbox.checked : false;
+
+        if (chipSubtitledOnly) chipSubtitledOnly.classList.toggle('active', onlySubtitled);
+        if (chipSeriesOnly) chipSeriesOnly.classList.toggle('active', onlySeries);
+
+        if (catalogClearBtn) {
+          catalogClearBtn.classList.toggle('hidden', trimmedQuery.length === 0);
+        }
+
+        if (catalogItems.length === 0) {
+          if (catalogSearchHint) {
+            catalogSearchHint.classList.add('hidden');
+            catalogSearchHint.textContent = '';
+          }
+          return;
+        }
+
+        const filteredByPrefs = catalogItems.filter((item) => {
+          if (onlySeries && item.type !== 'tv') return false;
+          if (onlySubtitled && !itemHasSubtitled(item)) return false;
+          if (selectedGenre && !itemMatchesGenre(item, selectedGenre)) return false;
+          return true;
+        });
+
+        const evaluated = filteredByPrefs
+          .map((item) => ({ item, ...evaluateItemMatch(item, trimmedQuery) }))
+          .filter((entry) => entry.matched);
+
+        if (trimmedQuery.length > 0) {
+          evaluated.sort((a, b) => b.score - a.score);
+        } else {
+          evaluated.sort((a, b) => (b.item.createdAt || 0) - (a.item.createdAt || 0));
+        }
+
+        if (catalogSearchHint) {
+          if (trimmedQuery.length > 0 && evaluated.length > 0 && evaluated[0].isFuzzy && evaluated[0].matchedTitle) {
+            catalogSearchHint.innerHTML = `Mostrando resultados para <strong>${evaluated[0].matchedTitle}</strong>`;
+            catalogSearchHint.classList.remove('hidden');
+          } else {
+            catalogSearchHint.classList.add('hidden');
+            catalogSearchHint.textContent = '';
+          }
+        }
+
+        if (evaluated.length === 0) {
+          catalogGrid.innerHTML = '<p class="tmdb-status-msg" style="grid-column: 1 / -1;">Nenhum conteúdo encontrado.</p>';
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        evaluated.forEach((entry) => {
+          fragment.appendChild(buildPosterLogoCard(entry.item));
+        });
+        catalogGrid.appendChild(fragment);
+      }
+
+      if (catalogSearchInput) {
+        catalogSearchInput.addEventListener('input', (e) => {
+          renderCatalogGrid(e.target.value);
+        });
+      }
+
+      if (catalogClearBtn) {
+        catalogClearBtn.addEventListener('click', () => {
+          catalogSearchInput.value = '';
+          renderCatalogGrid('');
+          catalogSearchInput.focus();
+        });
+      }
+
+      if (catalogGenreSelect) {
+        catalogGenreSelect.addEventListener('change', () => {
+          renderCatalogGrid(catalogSearchInput ? catalogSearchInput.value : '');
+        });
+      }
+
+      if (catalogSubtitledOnlyCheckbox) {
+        catalogSubtitledOnlyCheckbox.addEventListener('change', () => {
+          renderCatalogGrid(catalogSearchInput ? catalogSearchInput.value : '');
+        });
+      }
+
+      if (catalogSeriesOnlyCheckbox) {
+        catalogSeriesOnlyCheckbox.addEventListener('change', () => {
+          renderCatalogGrid(catalogSearchInput ? catalogSearchInput.value : '');
+        });
+      }
+
+      if (btnResetCatalogFilters) {
+        btnResetCatalogFilters.addEventListener('click', () => {
+          if (catalogGenreSelect) catalogGenreSelect.value = '';
+          if (catalogSubtitledOnlyCheckbox) catalogSubtitledOnlyCheckbox.checked = false;
+          if (catalogSeriesOnlyCheckbox) catalogSeriesOnlyCheckbox.checked = false;
+          if (catalogSearchInput) catalogSearchInput.value = '';
+          renderCatalogGrid('');
+        });
+      }
+
+      /* Carrega cache local instantâneo e conecta listener em tempo real no Firestore */
+      catalogItems = getLocalCatalogCache();
+      renderHomeContent();
+      renderCatalogGrid('');
+      resolveDeepLinkIfNeeded();
+
+      onSnapshot(
+        collection(db, 'catalogo'),
+        { includeMetadataChanges: true },
+        (snapshot) => {
+          const remoteItems = [];
+          snapshot.forEach((docSnap) => {
+            remoteItems.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          catalogItems = remoteItems;
+          saveLocalCatalogCache(catalogItems);
+          renderHomeContent();
+          renderCatalogGrid(catalogSearchInput ? catalogSearchInput.value : '');
+          if (currentAuthMode === 'manage-contents') {
+            renderManageContentsGrid(manageSearchInput ? manageSearchInput.value : '');
+          }
+          resolveDeepLinkIfNeeded();
+          enrichMissingGenresFromTmdb(catalogItems);
+        },
+        () => {}
+      );
+
+      /* --- AUTENTICAÇÃO, SESSÃO E CONTROLES DA ABA PERFIL --- */
+      const STORAGE_KEY = 'cinex_user_session_v1';
+      const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
+      const profileContainer = document.getElementById('profile-container');
+      const viewLogin = document.getElementById('view-login');
+      const viewRegister = document.getElementById('view-register');
+      const viewLogged = document.getElementById('view-logged');
+      const viewPublishOptions = document.getElementById('view-publish-options');
+      const viewPublishTmdb = document.getElementById('view-publish-tmdb');
+      const viewPublishLinks = document.getElementById('view-publish-links');
+      const viewManageContents = document.getElementById('view-manage-contents');
+
+      const loginError = document.getElementById('login-error');
+      const regError = document.getElementById('reg-error');
+      const profileDisplayName = document.getElementById('profile-display-name');
+      const profileUidBtn = document.getElementById('profile-uid-btn');
+      const btnOpenPublish = document.getElementById('btn-open-publish');
+      const btnOpenManageContents = document.getElementById('btn-open-manage-contents');
+      const logoutConfirmBox = document.getElementById('logout-confirm-box');
+
+      const publishTmdbHeading = document.getElementById('publish-tmdb-heading');
+      const tmdbPublishSearchInput = document.getElementById('tmdb-publish-search-input');
+      const tmdbPublishClearBtn = document.getElementById('tmdb-publish-clear-btn');
+      const tmdbPublishResults = document.getElementById('tmdb-publish-results');
+
+      const publishLinksHeading = document.getElementById('publish-links-heading');
+      const selectedMediaPreview = document.getElementById('selected-media-preview');
+      const editCategorySwitcher = document.getElementById('edit-category-switcher');
+      const btnOnlySeasonsMode = document.getElementById('btn-only-seasons-mode');
+      const standardLinksSection = document.getElementById('standard-links-section');
+      const standardLinksList = document.getElementById('standard-links-list');
+      const seasonsGeneratorSection = document.getElementById('seasons-generator-section');
+      const seasonsCountInput = document.getElementById('seasons-count-input');
+      const seasonsCardsContainer = document.getElementById('seasons-cards-container');
+      const publishLinksFeedback = document.getElementById('publish-links-feedback');
+      const btnSubmitPublishFlow = document.getElementById('btn-submit-publish-flow');
+      const publishConfirmBox = document.getElementById('publish-confirm-box');
+      const publishConfirmTitle = document.getElementById('publish-confirm-title');
+      const publishConfirmSummary = document.getElementById('publish-confirm-summary');
+      const btnConfirmPublishYes = document.getElementById('btn-confirm-publish-yes');
+      const btnConfirmPublishEdit = document.getElementById('btn-confirm-publish-edit');
+
+      const manageSearchInput = document.getElementById('manage-search-input');
+      const manageClearSearch = document.getElementById('manage-clear-search');
+      const manageActionConfirmBox = document.getElementById('manage-action-confirm-box');
+      const manageActionConfirmTitle = document.getElementById('manage-action-confirm-title');
+      const manageActionConfirmSub = document.getElementById('manage-action-confirm-sub');
+      const btnManageConfirmYes = document.getElementById('btn-manage-confirm-yes');
+      const btnManageConfirmNo = document.getElementById('btn-manage-confirm-no');
+      const manageContentsGrid = document.getElementById('manage-contents-grid');
+
+      let currentProfileUid = '';
+      let copyResetTimeout = null;
+      let currentPublishCategory = 'Publicar Drive';
+      let selectedTmdbItem = null;
+      let editingCatalogDocId = null;
+      let seasonsOnlyActive = false;
+      let pendingPublishPayload = null;
+      let pendingManageAction = null;
+      let tmdbAbortController = null;
+      let tmdbSearchDebounce = null;
+
+      function generateFallbackUid() {
+        return 'cx_' + Math.random().toString(36).substring(2, 12) + Date.now().toString(36);
+      }
+
+      function saveSession(data) {
+        const existing = getSavedSession();
+        const sessionObj = {
+          name: data.name || 'Usuário',
+          email: data.email || '',
+          uid: data.uid || (existing && existing.uid) || generateFallbackUid(),
+          isAnonymous: Boolean(data.isAnonymous),
+          expiresAt: data.isAnonymous ? Date.now() + THIRTY_DAYS_MS : null
+        };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionObj));
+        } catch {}
+        return sessionObj;
+      }
+
+      function getSavedSession() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed.isAnonymous && parsed.expiresAt && Date.now() > parsed.expiresAt) {
+            localStorage.removeItem(STORAGE_KEY);
+            return null;
+          }
+          return parsed;
+        } catch {
+          return null;
+        }
+      }
+
+      function clearSession() {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+
+      function showAuthSubView(mode, skipHistory = false) {
+        const changed = currentAuthMode !== mode;
+        currentAuthMode = mode;
+
+        loginError.textContent = '';
+        regError.textContent = '';
+        logoutConfirmBox.classList.add('hidden');
+        manageActionConfirmBox.classList.add('hidden');
+
+        if (profileContainer) {
+          profileContainer.classList.toggle('wide-manage', mode === 'manage-contents');
+        }
+
+        viewLogin.classList.toggle('hidden', mode !== 'login');
+        viewRegister.classList.toggle('hidden', mode !== 'register');
+        viewLogged.classList.toggle('hidden', mode !== 'logged');
+        viewPublishOptions.classList.toggle('hidden', mode !== 'publish-options');
+        viewPublishTmdb.classList.toggle('hidden', mode !== 'publish-tmdb');
+        viewPublishLinks.classList.toggle('hidden', mode !== 'publish-links');
+        viewManageContents.classList.toggle('hidden', mode !== 'manage-contents');
+
+        if (changed && !skipHistory && activeTabId === 'tab-perfil') {
+          pushAppHistoryState(false);
+        }
+      }
+
+      function renderLoggedProfile(name, uid, isAnonymous = false, skipHistory = false) {
+        const resolvedUid = uid || generateFallbackUid();
+        currentProfileUid = resolvedUid;
+        profileDisplayName.textContent = name || 'Usuário';
+        profileUidBtn.classList.remove('copied');
+        profileUidBtn.textContent = `UID: ${resolvedUid}`;
+        btnOpenPublish.classList.toggle('hidden', Boolean(isAnonymous));
+        btnOpenManageContents.classList.toggle('hidden', Boolean(isAnonymous));
+        showAuthSubView('logged', skipHistory);
+      }
+
+      profileUidBtn.addEventListener('click', async () => {
+        if (!currentProfileUid) return;
+        try {
+          await navigator.clipboard.writeText(currentProfileUid);
+        } catch {
+          const tempInput = document.createElement('input');
+          tempInput.value = currentProfileUid;
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempInput);
+        }
+
+        profileUidBtn.classList.add('copied');
+        profileUidBtn.textContent = 'Copiado!';
+
+        if (copyResetTimeout) clearTimeout(copyResetTimeout);
+        copyResetTimeout = setTimeout(() => {
+          profileUidBtn.classList.remove('copied');
+          profileUidBtn.textContent = `UID: ${currentProfileUid}`;
+        }, 1600);
+      });
+
+      document.querySelectorAll('.toggle-password-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const inputId = btn.getAttribute('data-target');
+          const input = document.getElementById(inputId);
+          const eyeOpen = btn.querySelector('.eye-open');
+          const eyeClosed = btn.querySelector('.eye-closed');
+
+          const isPassword = input.type === 'password';
+          input.type = isPassword ? 'text' : 'password';
+          eyeOpen.classList.toggle('hidden', isPassword);
+          eyeClosed.classList.toggle('hidden', !isPassword);
+        });
+      });
+
+      document.getElementById('btn-go-register').addEventListener('click', () => {
+        showAuthSubView('register');
+      });
+
+      document.getElementById('btn-back-login').addEventListener('click', () => {
+        showAuthSubView('login');
+      });
+
+      viewLogin.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value;
+
+        if (!email || !password) {
+          loginError.textContent = 'Preencha e-mail e senha.';
+          return;
+        }
+
+        const btn = document.getElementById('btn-login-submit');
+        btn.disabled = true;
+        loginError.textContent = '';
+
+        try {
+          const cred = await signInWithEmailAndPassword(auth, email, password);
+          const displayName = cred.user.displayName || email.split('@')[0];
+          const session = saveSession({ name: displayName, email, uid: cred.user.uid, isAnonymous: false });
+          renderLoggedProfile(displayName, session.uid, false);
+        } catch (err) {
+          if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+            loginError.textContent = 'E-mail ou senha incorretos.';
+          } else if (err.code === 'auth/invalid-email') {
+            loginError.textContent = 'Formato de e-mail inválido.';
+          } else {
+            const fallbackName = email.split('@')[0];
+            const session = saveSession({ name: fallbackName, email, isAnonymous: false });
+            renderLoggedProfile(fallbackName, session.uid, false);
+          }
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      viewRegister.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('reg-name').value.trim();
+        const email = document.getElementById('reg-email').value.trim();
+        const password = document.getElementById('reg-password').value;
+
+        if (!name || !email || !password) {
+          regError.textContent = 'Preencha nome, e-mail e senha.';
+          return;
+        }
+
+        if (password.length < 6) {
+          regError.textContent = 'A senha deve ter pelo menos 6 caracteres.';
+          return;
+        }
+
+        const btn = document.getElementById('btn-register-submit');
+        btn.disabled = true;
+        regError.textContent = '';
+
+        try {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          await updateProfile(cred.user, { displayName: name });
+          const session = saveSession({ name, email, uid: cred.user.uid, isAnonymous: false });
+          renderLoggedProfile(name, session.uid, false);
+        } catch (err) {
+          if (err.code === 'auth/email-already-in-use') {
+            regError.textContent = 'Este e-mail já está em uso.';
+          } else if (err.code === 'auth/invalid-email') {
+            regError.textContent = 'E-mail inválido.';
+          } else {
+            const session = saveSession({ name, email, isAnonymous: false });
+            renderLoggedProfile(name, session.uid, false);
+          }
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('btn-anon-login').addEventListener('click', async () => {
+        const btn = document.getElementById('btn-anon-login');
+        btn.disabled = true;
+        loginError.textContent = '';
+
+        try {
+          const cred = await signInAnonymously(auth);
+          const session = saveSession({ name: 'Anônimo', uid: cred.user.uid, isAnonymous: true });
+          renderLoggedProfile('Anônimo', session.uid, true);
+        } catch {
+          const session = saveSession({ name: 'Anônimo', isAnonymous: true });
+          renderLoggedProfile('Anônimo', session.uid, true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('btn-logout-ask').addEventListener('click', () => {
+        logoutConfirmBox.classList.remove('hidden');
+      });
+
+      document.getElementById('btn-logout-cancel').addEventListener('click', () => {
+        logoutConfirmBox.classList.add('hidden');
+      });
+
+      document.getElementById('btn-logout-confirm').addEventListener('click', async () => {
+        clearSession();
+        try {
+          await signOut(auth);
+        } catch {}
+        document.getElementById('login-email').value = '';
+        document.getElementById('login-password').value = '';
+        document.getElementById('reg-name').value = '';
+        document.getElementById('reg-email').value = '';
+        document.getElementById('reg-password').value = '';
+        showAuthSubView('login');
+      });
+
+      /* --- VALIDAÇÃO DE LINKS (DRIVE, TELEGRAM E OUTROS) --- */
+      function validateCategoryUrl(rawUrl) {
+        const trimmed = rawUrl.trim();
+        if (!trimmed) {
+          return { valid: true, message: '' };
+        }
+
+        let parsed;
+        try {
+          parsed = new URL(trimmed);
+        } catch {
+          return { valid: false, message: 'Insira um link válido começando com https:// ou http://' };
+        }
+
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+          return { valid: false, message: 'O link deve começar com http:// ou https://' };
+        }
+
+        const host = parsed.hostname.toLowerCase();
+
+        if (currentPublishCategory === 'Publicar Drive') {
+          const isDrive = host === 'drive.google.com' || host.endsWith('.drive.google.com') || host === 'docs.google.com';
+          if (!isDrive) {
+            return { valid: false, message: 'Apenas links do Google Drive são aceitos.' };
+          }
+        } else if (currentPublishCategory === 'Publicar Telegram') {
+          const isTelegram =
+            host === 't.me' ||
+            host.endsWith('.t.me') ||
+            host === 'telegram.me' ||
+            host.endsWith('.telegram.me') ||
+            host === 'telegram.dog' ||
+            host === 'web.telegram.org';
+          if (!isTelegram) {
+            return { valid: false, message: 'Apenas links do Telegram são aceitos.' };
+          }
+        }
+
+        return { valid: true, message: '' };
+      }
+
+      function getLinkPlaceholderByCategory() {
+        if (currentPublishCategory === 'Publicar Drive') {
+          return 'https://drive.google.com/...';
+        }
+        if (currentPublishCategory === 'Publicar Telegram') {
+          return 'https://t.me/...';
+        }
+        return 'https://...';
+      }
+
+      function createLinkBoxElement(labelText, onRemoveCallback, initialData = null) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'link-box-item';
+
+        const headerRow = document.createElement('div');
+        headerRow.className = 'link-box-header-row';
+
+        const label = document.createElement('span');
+        label.className = 'link-box-label';
+        label.textContent = labelText || '';
+        headerRow.appendChild(label);
+
+        const subLabel = document.createElement('label');
+        subLabel.className = 'subtitled-check-label';
+        const subCheck = document.createElement('input');
+        subCheck.type = 'checkbox';
+        subCheck.className = 'link-box-subtitled';
+        subCheck.checked = Boolean(initialData && initialData.legendado);
+        const subText = document.createElement('span');
+        subText.textContent = 'Legendado';
+        subLabel.appendChild(subCheck);
+        subLabel.appendChild(subText);
+        headerRow.appendChild(subLabel);
+
+        wrapper.appendChild(headerRow);
+
+        const row = document.createElement('div');
+        row.className = 'link-box-row';
+
+        const input = document.createElement('input');
+        input.type = 'url';
+        input.className = 'link-box-input';
+        input.placeholder = getLinkPlaceholderByCategory();
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+        if (initialData && initialData.url) {
+          input.value = initialData.url;
+        }
+
+        const errorMsg = document.createElement('span');
+        errorMsg.className = 'link-box-error hidden';
+
+        input.addEventListener('input', () => {
+          const check = validateCategoryUrl(input.value);
+          input.classList.toggle('invalid', !check.valid);
+          errorMsg.textContent = check.message;
+          errorMsg.classList.toggle('hidden', check.valid);
+        });
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'btn-remove-box';
+        removeBtn.setAttribute('aria-label', 'Apagar caixinha');
+        removeBtn.innerHTML = `
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+          </svg>
+        `;
+
+        removeBtn.addEventListener('click', () => {
+          wrapper.remove();
+          if (typeof onRemoveCallback === 'function') {
+            onRemoveCallback();
+          }
+        });
+
+        row.appendChild(input);
+        row.appendChild(removeBtn);
+        wrapper.appendChild(row);
+        wrapper.appendChild(errorMsg);
+        return wrapper;
+      }
+
+      function refreshStandardLinkLabels() {
+        const isSeries = selectedTmdbItem && selectedTmdbItem.mediaType === 'tv';
+        const prefix = isSeries ? 'Episódio' : 'Link';
+        const items = standardLinksList.querySelectorAll('.link-box-item');
+        items.forEach((item, index) => {
+          const lbl = item.querySelector('.link-box-label');
+          if (lbl) lbl.textContent = `${prefix} ${index + 1}`;
+        });
+      }
+
+      function addStandardLinkBox(initialData = null) {
+        const isSeries = selectedTmdbItem && selectedTmdbItem.mediaType === 'tv';
+        const prefix = isSeries ? 'Episódio' : 'Link';
+        const nextIndex = standardLinksList.children.length + 1;
+        const box = createLinkBoxElement(`${prefix} ${nextIndex}`, refreshStandardLinkLabels, initialData);
+        standardLinksList.appendChild(box);
+      }
+
+      function renumberSeasonEpisodes(episodesContainer) {
+        const epItems = episodesContainer.querySelectorAll('.link-box-item');
+        epItems.forEach((item, idx) => {
+          const lbl = item.querySelector('.link-box-label');
+          if (lbl) lbl.textContent = `Episódio ${idx + 1}`;
+        });
+      }
+
+      function renumberAllSeasons() {
+        const seasonCards = seasonsCardsContainer.querySelectorAll('.season-card');
+        seasonCards.forEach((card, idx) => {
+          const titleEl = card.querySelector('.season-card-title');
+          if (titleEl) titleEl.textContent = `Temporada ${idx + 1}`;
+        });
+      }
+
+      function addEpisodeToSeason(episodesContainer, initialData = null) {
+        const epNumber = episodesContainer.children.length + 1;
+        const epBox = createLinkBoxElement(`Episódio ${epNumber}`, () => {
+          renumberSeasonEpisodes(episodesContainer);
+        }, initialData);
+        episodesContainer.appendChild(epBox);
+      }
+
+      function createSeasonCardElement(seasonNumber, initialEpisodes = []) {
+        const card = document.createElement('div');
+        card.className = 'season-card';
+
+        const header = document.createElement('div');
+        header.className = 'season-card-header';
+
+        const title = document.createElement('span');
+        title.className = 'season-card-title';
+        title.textContent = `Temporada ${seasonNumber}`;
+
+        const removeSeasonBtn = document.createElement('button');
+        removeSeasonBtn.type = 'button';
+        removeSeasonBtn.className = 'btn-remove-box';
+        removeSeasonBtn.style.height = '34px';
+        removeSeasonBtn.style.width = '34px';
+        removeSeasonBtn.setAttribute('aria-label', 'Excluir temporada');
+        removeSeasonBtn.innerHTML = `
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+          </svg>
+        `;
+
+        header.appendChild(title);
+        header.appendChild(removeSeasonBtn);
+
+        const epGenBar = document.createElement('div');
+        epGenBar.className = 'generator-bar';
+
+        const epCountInput = document.createElement('input');
+        epCountInput.type = 'number';
+        epCountInput.className = 'generator-number-input';
+        epCountInput.min = '1';
+        epCountInput.max = '300';
+        epCountInput.placeholder = 'Qtd. de episódios (ex: 5)';
+
+        const epGenBtn = document.createElement('button');
+        epGenBtn.type = 'button';
+        epGenBtn.className = 'btn-generate-small';
+        epGenBtn.textContent = 'Gerar ep.';
+
+        epGenBar.appendChild(epCountInput);
+        epGenBar.appendChild(epGenBtn);
+
+        const episodesList = document.createElement('div');
+        episodesList.className = 'episodes-list';
+
+        const addMoreEpBtn = document.createElement('button');
+        addMoreEpBtn.type = 'button';
+        addMoreEpBtn.className = 'btn-add-box';
+        addMoreEpBtn.style.height = '38px';
+        addMoreEpBtn.style.fontSize = '0.8rem';
+        addMoreEpBtn.textContent = '+ Adicionar episódio';
+
+        epGenBtn.addEventListener('click', () => {
+          const count = parseInt(epCountInput.value, 10);
+          if (!count || count < 1) return;
+          const safeCount = Math.min(count, 300);
+          episodesList.innerHTML = '';
+          for (let i = 1; i <= safeCount; i++) {
+            addEpisodeToSeason(episodesList);
+          }
+        });
+
+        addMoreEpBtn.addEventListener('click', () => {
+          addEpisodeToSeason(episodesList);
+        });
+
+        removeSeasonBtn.addEventListener('click', () => {
+          card.remove();
+          renumberAllSeasons();
+        });
+
+        if (Array.isArray(initialEpisodes) && initialEpisodes.length > 0) {
+          initialEpisodes.forEach((ep) => addEpisodeToSeason(episodesList, ep));
+        }
+
+        card.appendChild(header);
+        card.appendChild(epGenBar);
+        card.appendChild(episodesList);
+        card.appendChild(addMoreEpBtn);
+
+        return card;
+      }
+
+      function syncCategorySwitcherUI() {
+        if (!editCategorySwitcher) return;
+        editCategorySwitcher.querySelectorAll('.category-pill-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-cat') === currentPublishCategory);
+        });
+        document.querySelectorAll('#view-publish-links .link-box-input').forEach((inp) => {
+          inp.placeholder = getLinkPlaceholderByCategory();
+          const check = validateCategoryUrl(inp.value);
+          inp.classList.toggle('invalid', !check.valid);
+          const errEl = inp.closest('.link-box-item')?.querySelector('.link-box-error');
+          if (errEl) {
+            errEl.textContent = check.message;
+            errEl.classList.toggle('hidden', check.valid);
+          }
+        });
+      }
+
+      editCategorySwitcher.querySelectorAll('.category-pill-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentPublishCategory = btn.getAttribute('data-cat') || 'Publicar outro tipo de link';
+          publishLinksHeading.textContent = editingCatalogDocId ? `Editar • ${currentPublishCategory}` : currentPublishCategory;
+          syncCategorySwitcherUI();
+        });
+      });
+
+      function openMediaLinksSetup(mediaItem, existingDoc = null) {
+        selectedTmdbItem = mediaItem;
+        editingCatalogDocId = existingDoc ? existingDoc.id : null;
+        seasonsOnlyActive = Boolean(existingDoc && existingDoc.publishMode === 'seasons');
+
+        if (existingDoc && existingDoc.sourceType) {
+          currentPublishCategory = existingDoc.sourceType;
+        }
+
+        publishLinksHeading.textContent = editingCatalogDocId
+          ? `Editar • ${currentPublishCategory}`
+          : currentPublishCategory;
+
+        editCategorySwitcher.classList.toggle('hidden', !editingCatalogDocId);
+        syncCategorySwitcherUI();
+
+        selectedMediaPreview.innerHTML = '';
+        if (mediaItem.posterUrl) {
+          const img = document.createElement('img');
+          img.className = 'tmdb-result-poster';
+          img.src = mediaItem.posterUrl;
+          img.alt = mediaItem.title;
+          selectedMediaPreview.appendChild(img);
+        } else {
+          const empty = document.createElement('div');
+          empty.className = 'tmdb-result-poster-empty';
+          empty.textContent = 'Sem capa';
+          selectedMediaPreview.appendChild(empty);
+        }
+
+        const info = document.createElement('div');
+        info.className = 'tmdb-result-info';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'tmdb-result-title';
+        titleEl.textContent = mediaItem.title;
+        info.appendChild(titleEl);
+
+        if (mediaItem.originalTitle && mediaItem.originalTitle !== mediaItem.title) {
+          const origEl = document.createElement('div');
+          origEl.className = 'tmdb-result-original';
+          origEl.textContent = mediaItem.originalTitle;
+          info.appendChild(origEl);
+        }
+
+        const metaEl = document.createElement('div');
+        metaEl.className = 'tmdb-result-meta';
+        metaEl.textContent = mediaItem.metaText;
+        info.appendChild(metaEl);
+
+        selectedMediaPreview.appendChild(info);
+
+        /* Resetar ou preencher caixinhas e modo temporadas */
+        standardLinksList.innerHTML = '';
+        seasonsCountInput.value = '';
+        seasonsCardsContainer.innerHTML = '';
+
+        if (existingDoc && existingDoc.publishMode === 'seasons' && Array.isArray(existingDoc.seasons) && existingDoc.seasons.length > 0) {
+          existingDoc.seasons.forEach((s, idx) => {
+            seasonsCardsContainer.appendChild(createSeasonCardElement(idx + 1, s.episodes || []));
+          });
+          addStandardLinkBox();
+        } else if (existingDoc && Array.isArray(existingDoc.links) && existingDoc.links.length > 0) {
+          existingDoc.links.forEach((l) => addStandardLinkBox(l));
+        } else {
+          addStandardLinkBox();
+        }
+
+        const isSeries = mediaItem.mediaType === 'tv';
+        btnOnlySeasonsMode.classList.toggle('hidden', !isSeries);
+        btnOnlySeasonsMode.textContent = seasonsOnlyActive ? 'Voltar para link único' : 'Apenas adicionar as temporadas';
+        standardLinksSection.classList.toggle('hidden', seasonsOnlyActive);
+        seasonsGeneratorSection.classList.toggle('hidden', !seasonsOnlyActive);
+        publishLinksFeedback.classList.add('hidden');
+        publishLinksFeedback.textContent = '';
+        publishConfirmBox.classList.add('hidden');
+        btnSubmitPublishFlow.textContent = editingCatalogDocId ? 'Salvar alterações' : 'Publicar';
+        publishConfirmTitle.textContent = editingCatalogDocId ? 'Confirmar alterações?' : 'Confirmar publicação?';
+        pendingPublishPayload = null;
+
+        showAuthSubView('publish-links');
+      }
+
+      document.getElementById('btn-add-standard-link').addEventListener('click', () => {
+        addStandardLinkBox();
+      });
+
+      btnOnlySeasonsMode.addEventListener('click', () => {
+        seasonsOnlyActive = !seasonsOnlyActive;
+        standardLinksSection.classList.toggle('hidden', seasonsOnlyActive);
+        seasonsGeneratorSection.classList.toggle('hidden', !seasonsOnlyActive);
+        btnOnlySeasonsMode.textContent = seasonsOnlyActive
+          ? 'Voltar para link único'
+          : 'Apenas adicionar as temporadas';
+      });
+
+      document.getElementById('btn-generate-seasons').addEventListener('click', () => {
+        const count = parseInt(seasonsCountInput.value, 10);
+        if (!count || count < 1) return;
+        const safeCount = Math.min(count, 100);
+        seasonsCardsContainer.innerHTML = '';
+        for (let s = 1; s <= safeCount; s++) {
+          seasonsCardsContainer.appendChild(createSeasonCardElement(s));
+        }
+      });
+
+      document.getElementById('btn-add-one-season').addEventListener('click', () => {
+        const nextSeason = seasonsCardsContainer.children.length + 1;
+        seasonsCardsContainer.appendChild(createSeasonCardElement(nextSeason));
+      });
+
+      /* --- BUSCA DE LOGO PNG NO TMDB E PUBLICAÇÃO GLOBAL NO FIRESTORE --- */
+      async function fetchTmdbPngLogo(mediaType, tmdbId) {
+        if (!mediaType || !tmdbId) return '';
+        try {
+          const url = `https://api.themoviedb.org/3/${mediaType}/${tmdbId}/images?include_image_language=pt,en,null`;
+          const response = await fetch(url, {
+            headers: {
+              Authorization: `Bearer ${TMDB_READ_TOKEN}`,
+              'Content-Type': 'application/json;charset=utf-8'
+            }
+          });
+          if (!response.ok) return '';
+          const data = await response.json();
+          const logos = Array.isArray(data.logos) ? data.logos : [];
+          if (logos.length === 0) return '';
+
+          const ptLogo = logos.find((l) => l.iso_639_1 === 'pt');
+          const enLogo = logos.find((l) => l.iso_639_1 === 'en');
+          const chosen = ptLogo || enLogo || logos[0];
+
+          return chosen && chosen.file_path
+            ? `https://image.tmdb.org/t/p/w500${chosen.file_path}`
+            : '';
+        } catch {
+          return '';
+        }
+      }
+
+      function normalizeComparableUrl(rawUrl) {
+        return rawUrl.trim().replace(/\/+$/, '').toLowerCase();
+      }
+
+      function showPublishValidationError(msg) {
+        publishLinksFeedback.textContent = msg;
+        publishLinksFeedback.classList.remove('hidden');
+        publishConfirmBox.classList.add('hidden');
+      }
+
+      function collectAndValidatePublishData() {
+        publishLinksFeedback.classList.add('hidden');
+        publishLinksFeedback.textContent = '';
+
+        const seenUrls = new Set();
+
+        if (!seasonsOnlyActive) {
+          const isSeries = selectedTmdbItem && selectedTmdbItem.mediaType === 'tv';
+          const itemPrefix = isSeries ? 'Episódio' : 'Link';
+          const items = Array.from(standardLinksList.querySelectorAll('.link-box-item'));
+          if (items.length === 0) {
+            showPublishValidationError('Adicione pelo menos uma caixinha de link.');
+            return null;
+          }
+
+          const links = [];
+          for (let i = 0; i < items.length; i++) {
+            const inputEl = items[i].querySelector('.link-box-input');
+            const subEl = items[i].querySelector('.link-box-subtitled');
+            const rawVal = inputEl.value.trim();
+            if (!rawVal) {
+              inputEl.classList.add('invalid');
+              showPublishValidationError(`Preencha o ${itemPrefix} ${i + 1}.`);
+              return null;
+            }
+
+            const check = validateCategoryUrl(rawVal);
+            if (!check.valid) {
+              inputEl.classList.add('invalid');
+              showPublishValidationError(`${itemPrefix} ${i + 1}: ${check.message}`);
+              return null;
+            }
+
+            const comp = normalizeComparableUrl(rawVal);
+            if (seenUrls.has(comp)) {
+              inputEl.classList.add('invalid');
+              showPublishValidationError(`Link repetido detectado no ${itemPrefix} ${i + 1}. Remova ou altere o link duplicado.`);
+              return null;
+            }
+            seenUrls.add(comp);
+            inputEl.classList.remove('invalid');
+            links.push({ order: i + 1, url: rawVal, legendado: Boolean(subEl && subEl.checked) });
+          }
+
+          return {
+            mode: 'links',
+            links,
+            hasSubtitled: links.some((l) => l.legendado)
+          };
+        } else {
+          const seasonCards = Array.from(seasonsCardsContainer.querySelectorAll('.season-card'));
+          if (seasonCards.length === 0) {
+            showPublishValidationError('Gere ou adicione pelo menos 1 temporada.');
+            return null;
+          }
+
+          const seasons = [];
+          for (let sIdx = 0; sIdx < seasonCards.length; sIdx++) {
+            const epItems = Array.from(seasonCards[sIdx].querySelectorAll('.link-box-item'));
+            if (epItems.length === 0) {
+              showPublishValidationError(`Adicione os episódios da Temporada ${sIdx + 1}.`);
+              return null;
+            }
+
+            const episodes = [];
+            for (let eIdx = 0; eIdx < epItems.length; eIdx++) {
+              const inputEl = epItems[eIdx].querySelector('.link-box-input');
+              const subEl = epItems[eIdx].querySelector('.link-box-subtitled');
+              const rawVal = inputEl.value.trim();
+              if (!rawVal) {
+                inputEl.classList.add('invalid');
+                showPublishValidationError(`Preencha a Temporada ${sIdx + 1} - Episódio ${eIdx + 1}.`);
+                return null;
+              }
+
+              const check = validateCategoryUrl(rawVal);
+              if (!check.valid) {
+                inputEl.classList.add('invalid');
+                showPublishValidationError(`Temporada ${sIdx + 1} - Episódio ${eIdx + 1}: ${check.message}`);
+                return null;
+              }
+
+              const comp = normalizeComparableUrl(rawVal);
+              if (seenUrls.has(comp)) {
+                inputEl.classList.add('invalid');
+                showPublishValidationError(`Link repetido detectado na Temporada ${sIdx + 1} - Episódio ${eIdx + 1}.`);
+                return null;
+              }
+              seenUrls.add(comp);
+              inputEl.classList.remove('invalid');
+              episodes.push({ episode: eIdx + 1, url: rawVal, legendado: Boolean(subEl && subEl.checked) });
+            }
+
+            seasons.push({
+              season: sIdx + 1,
+              episodes
+            });
+          }
+
+          return {
+            mode: 'seasons',
+            seasons,
+            hasSubtitled: seasons.some((s) => s.episodes.some((ep) => ep.legendado))
+          };
+        }
+      }
+
+      btnSubmitPublishFlow.addEventListener('click', () => {
+        if (!selectedTmdbItem) return;
+        const validated = collectAndValidatePublishData();
+        if (!validated) return;
+
+        pendingPublishPayload = validated;
+        if (validated.mode === 'links') {
+          publishConfirmSummary.textContent = `${selectedTmdbItem.title} • ${validated.links.length} link(s) prontos.`;
+        } else {
+          const totalEps = validated.seasons.reduce((acc, s) => acc + s.episodes.length, 0);
+          publishConfirmSummary.textContent = `${selectedTmdbItem.title} • ${validated.seasons.length} temporada(s) e ${totalEps} episódio(s).`;
+        }
+        publishConfirmBox.classList.remove('hidden');
+        publishConfirmBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+
+      btnConfirmPublishEdit.addEventListener('click', () => {
+        publishConfirmBox.classList.add('hidden');
+      });
+
+      btnConfirmPublishYes.addEventListener('click', async () => {
+        if (!selectedTmdbItem || !pendingPublishPayload) return;
+
+        btnConfirmPublishYes.disabled = true;
+        btnConfirmPublishEdit.disabled = true;
+        btnConfirmPublishYes.textContent = editingCatalogDocId ? 'Salvando...' : 'Publicando...';
+
+        try {
+          const authTask = !auth.currentUser
+            ? signInAnonymously(auth).catch(() => null)
+            : Promise.resolve(auth.currentUser);
+          const logoTask = selectedTmdbItem.existingLogo
+            ? Promise.resolve(selectedTmdbItem.existingLogo)
+            : fetchTmdbPngLogo(selectedTmdbItem.mediaType, selectedTmdbItem.id);
+          const genreTask = (Array.isArray(selectedTmdbItem.genreIds) && selectedTmdbItem.genreIds.length > 0 && selectedTmdbItem.overview)
+            ? Promise.resolve({ genreIds: selectedTmdbItem.genreIds, genres: selectedTmdbItem.genres || [], overview: selectedTmdbItem.overview || '' })
+            : fetchTmdbDetailsForItem(selectedTmdbItem.mediaType, selectedTmdbItem.id);
+
+          const [, logoUrl, genreInfo] = await Promise.all([authTask, logoTask, genreTask]);
+
+          if (editingCatalogDocId) {
+            const updatePayload = {
+              sourceType: currentPublishCategory,
+              publishMode: pendingPublishPayload.mode,
+              links: pendingPublishPayload.links || [],
+              seasons: pendingPublishPayload.seasons || [],
+              hasSubtitled: Boolean(pendingPublishPayload.hasSubtitled),
+              genreIds: genreInfo.genreIds || [],
+              genres: genreInfo.genres || [],
+              updatedAt: Date.now()
+            };
+
+            await updateDoc(doc(db, 'catalogo', editingCatalogDocId), updatePayload);
+
+            catalogItems = catalogItems.map((item) =>
+              item.id === editingCatalogDocId ? { ...item, ...updatePayload } : item
+            );
+            saveLocalCatalogCache(catalogItems);
+            renderHomeContent();
+            renderCatalogGrid(catalogSearchInput ? catalogSearchInput.value : '');
+
+            publishConfirmBox.classList.add('hidden');
+            pendingPublishPayload = null;
+            editingCatalogDocId = null;
+            renderManageContentsGrid(manageSearchInput ? manageSearchInput.value : '');
+            showAuthSubView('manage-contents');
+          } else {
+            const docPayload = {
+              tmdbId: selectedTmdbItem.id,
+              type: selectedTmdbItem.mediaType,
+              title: selectedTmdbItem.title,
+              original_title: selectedTmdbItem.originalTitle || selectedTmdbItem.title,
+              year: selectedTmdbItem.year || '',
+              overview: selectedTmdbItem.overview || genreInfo.overview || '',
+              poster: selectedTmdbItem.posterFullUrl || selectedTmdbItem.posterUrl || '',
+              backdrop: selectedTmdbItem.backdropUrl || selectedTmdbItem.posterFullUrl || selectedTmdbItem.posterUrl || '',
+              logo: logoUrl,
+              genreIds: genreInfo.genreIds || [],
+              genres: genreInfo.genres || [],
+              sourceType: currentPublishCategory,
+              publishMode: pendingPublishPayload.mode,
+              links: pendingPublishPayload.links || [],
+              seasons: pendingPublishPayload.seasons || [],
+              hasSubtitled: Boolean(pendingPublishPayload.hasSubtitled),
+              publishedBy: (auth.currentUser && auth.currentUser.uid) || currentProfileUid || '',
+              createdAt: Date.now()
+            };
+
+            const docRef = await addDoc(collection(db, 'catalogo'), docPayload);
+            const createdItem = { id: docRef.id, ...docPayload };
+
+            catalogItems = [createdItem, ...catalogItems.filter((i) => i.id !== createdItem.id)];
+            saveLocalCatalogCache(catalogItems);
+            renderHomeContent();
+            renderCatalogGrid(catalogSearchInput ? catalogSearchInput.value : '');
+
+            publishConfirmBox.classList.add('hidden');
+            pendingPublishPayload = null;
+            selectedTmdbItem = null;
+            tmdbPublishSearchInput.value = '';
+            tmdbPublishClearBtn.classList.add('hidden');
+            tmdbPublishResults.innerHTML = '<p class="tmdb-status-msg" style="color: #c084fc;">Conteúdo publicado com sucesso!</p>';
+            showAuthSubView('publish-tmdb');
+          }
+        } catch (err) {
+          const code = err && err.code ? err.code : '';
+          if (code === 'permission-denied') {
+            showPublishValidationError('Permissão negada no Firestore: atualize as Regras do Firestore no console do Firebase e tente novamente.');
+          } else {
+            showPublishValidationError(`Erro ao salvar no Firebase (${code || 'verifique sua conexão/regras'}).`);
+          }
+        } finally {
+          btnConfirmPublishYes.disabled = false;
+          btnConfirmPublishEdit.disabled = false;
+          btnConfirmPublishYes.textContent = 'Confirmar';
+        }
+      });
+
+      document.getElementById('btn-publish-links-back').addEventListener('click', () => {
+        if (editingCatalogDocId) {
+          editingCatalogDocId = null;
+          renderManageContentsGrid(manageSearchInput ? manageSearchInput.value : '');
+          showAuthSubView('manage-contents');
+        } else {
+          showAuthSubView('publish-tmdb');
+        }
+      });
+
+      /* --- TELA DE GERENCIAMENTO (EDITAR / EXCLUIR CONTEÚDOS PUBLICADOS) --- */
+      function renderManageContentsGrid(query = '') {
+        if (!manageContentsGrid) return;
+        manageContentsGrid.innerHTML = '';
+        manageActionConfirmBox.classList.add('hidden');
+        pendingManageAction = null;
+
+        const trimmedQuery = query.trim();
+        if (manageClearSearch) {
+          manageClearSearch.classList.toggle('hidden', trimmedQuery.length === 0);
+        }
+
+        let sorted = [...catalogItems].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        if (trimmedQuery.length > 0) {
+          sorted = sorted
+            .map((item) => ({ item, ...evaluateItemMatch(item, trimmedQuery) }))
+            .filter((entry) => entry.matched)
+            .sort((a, b) => b.score - a.score)
+            .map((entry) => entry.item);
+        }
+
+        if (sorted.length === 0) {
+          manageContentsGrid.innerHTML = '<p class="tmdb-status-msg" style="grid-column: 1 / -1;">Nenhum conteúdo encontrado.</p>';
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+
+        sorted.forEach((item) => {
+          const displayTitle = item.title || item.original_title || 'Conteúdo';
+          const posterUrl = resolvePosterUrl(item);
+
+          const card = document.createElement('div');
+          card.className = 'manage-card';
+
+          const posterWrap = document.createElement('div');
+          posterWrap.className = 'manage-card-poster-wrap';
+
+          if (posterUrl) {
+            const img = document.createElement('img');
+            img.className = 'catalog-poster';
+            img.src = posterUrl;
+            img.alt = displayTitle;
+            img.loading = 'lazy';
+            posterWrap.appendChild(img);
+          } else {
+            const fb = document.createElement('div');
+            fb.className = 'catalog-poster-fallback';
+            fb.textContent = displayTitle;
+            posterWrap.appendChild(fb);
+          }
+
+          const actions = document.createElement('div');
+          actions.className = 'manage-card-actions';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn-manage-edit';
+          editBtn.textContent = 'Editar';
+
+          const deleteBtn = document.createElement('button');
+          deleteBtn.type = 'button';
+          deleteBtn.className = 'btn-manage-delete';
+          deleteBtn.textContent = 'Excluir';
+
+          editBtn.addEventListener('click', () => {
+            pendingManageAction = { action: 'edit', item };
+            manageActionConfirmTitle.textContent = 'Deseja editar?';
+            manageActionConfirmSub.textContent = displayTitle;
+            manageActionConfirmBox.classList.remove('hidden');
+            manageActionConfirmBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+
+          deleteBtn.addEventListener('click', () => {
+            pendingManageAction = { action: 'delete', item };
+            manageActionConfirmTitle.textContent = 'Deseja excluir?';
+            manageActionConfirmSub.textContent = displayTitle;
+            manageActionConfirmBox.classList.remove('hidden');
+            manageActionConfirmBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+
+          actions.appendChild(editBtn);
+          actions.appendChild(deleteBtn);
+
+          card.appendChild(posterWrap);
+          card.appendChild(actions);
+          fragment.appendChild(card);
+        });
+
+        manageContentsGrid.appendChild(fragment);
+      }
+
+      if (manageSearchInput) {
+        manageSearchInput.addEventListener('input', (e) => {
+          renderManageContentsGrid(e.target.value);
+        });
+      }
+
+      if (manageClearSearch) {
+        manageClearSearch.addEventListener('click', () => {
+          manageSearchInput.value = '';
+          renderManageContentsGrid('');
+          manageSearchInput.focus();
+        });
+      }
+
+      btnOpenManageContents.addEventListener('click', () => {
+        if (manageSearchInput) manageSearchInput.value = '';
+        renderManageContentsGrid('');
+        showAuthSubView('manage-contents');
+      });
+
+      document.getElementById('btn-manage-contents-back').addEventListener('click', () => {
+        showAuthSubView('logged');
+      });
+
+      btnManageConfirmNo.addEventListener('click', () => {
+        manageActionConfirmBox.classList.add('hidden');
+        pendingManageAction = null;
+      });
+
+      btnManageConfirmYes.addEventListener('click', async () => {
+        if (!pendingManageAction) return;
+        const { action, item } = pendingManageAction;
+        manageActionConfirmBox.classList.add('hidden');
+        pendingManageAction = null;
+
+        if (action === 'edit') {
+          const typeLabel = item.type === 'tv' ? 'Série' : 'Filme';
+          const metaText = [typeLabel, item.year].filter(Boolean).join(' • ');
+          openMediaLinksSetup(
+            {
+              id: item.tmdbId || item.id,
+              mediaType: item.type || 'movie',
+              title: item.title || item.original_title || '',
+              originalTitle: item.original_title || item.title || '',
+              year: item.year || '',
+              metaText,
+              posterUrl: resolvePosterUrl(item),
+              posterFullUrl: resolvePosterUrl(item),
+              backdropUrl: resolveBackdropUrl(item),
+              existingLogo: resolveLogoUrl(item),
+              genreIds: item.genreIds || [],
+              genres: item.genres || []
+            },
+            item
+          );
+          return;
+        }
+
+        if (action === 'delete' && item.id) {
+          try {
+            if (!auth.currentUser) {
+              await signInAnonymously(auth).catch(() => null);
+            }
+            await deleteDoc(doc(db, 'catalogo', item.id));
+            catalogItems = catalogItems.filter((c) => c.id !== item.id);
+            saveLocalCatalogCache(catalogItems);
+            renderHomeContent();
+            renderCatalogGrid(catalogSearchInput ? catalogSearchInput.value : '');
+            renderManageContentsGrid(manageSearchInput ? manageSearchInput.value : '');
+          } catch {}
+        }
+      });
+
+      /* --- FLUXO DE PUBLICAR E BUSCA EM TEMPO REAL NO TMDB --- */
+      btnOpenPublish.addEventListener('click', () => {
+        showAuthSubView('publish-options');
+      });
+
+      document.getElementById('btn-publish-options-back').addEventListener('click', () => {
+        showAuthSubView('logged');
+      });
+
+      document.querySelectorAll('.publish-option-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const publishType = btn.getAttribute('data-publish-type') || 'Publicar';
+          currentPublishCategory = publishType;
+          publishTmdbHeading.textContent = publishType;
+          tmdbPublishSearchInput.value = '';
+          tmdbPublishClearBtn.classList.add('hidden');
+          tmdbPublishResults.innerHTML = '';
+          showAuthSubView('publish-tmdb');
+          setTimeout(() => tmdbPublishSearchInput.focus(), 50);
+        });
+      });
+
+      document.getElementById('btn-publish-tmdb-back').addEventListener('click', () => {
+        if (tmdbAbortController) tmdbAbortController.abort();
+        showAuthSubView('publish-options');
+      });
+
+      async function searchTmdbLive(query) {
+        const trimmed = query.trim();
+        tmdbPublishClearBtn.classList.toggle('hidden', trimmed.length === 0);
+
+        if (!trimmed) {
+          if (tmdbAbortController) tmdbAbortController.abort();
+          tmdbPublishResults.innerHTML = '';
+          return;
+        }
+
+        if (tmdbAbortController) tmdbAbortController.abort();
+        tmdbAbortController = new AbortController();
+
+        tmdbPublishResults.innerHTML = '<p class="tmdb-status-msg">Buscando no TMDB...</p>';
+
+        try {
+          const url = `https://api.themoviedb.org/3/search/multi?query=${encodeURIComponent(trimmed)}&language=pt-BR&include_adult=false`;
+          const response = await fetch(url, {
+            signal: tmdbAbortController.signal,
+            headers: {
+              Authorization: `Bearer ${TMDB_READ_TOKEN}`,
+              'Content-Type': 'application/json;charset=utf-8'
+            }
+          });
+
+          if (!response.ok) {
+            throw new Error('Falha ao consultar TMDB');
+          }
+
+          const data = await response.json();
+          const filtered = (data.results || []).filter(
+            (item) => item.media_type === 'movie' || item.media_type === 'tv'
+          );
+
+          tmdbPublishResults.innerHTML = '';
+
+          if (filtered.length === 0) {
+            tmdbPublishResults.innerHTML = '<p class="tmdb-status-msg">Nenhum filme ou série encontrado.</p>';
+            return;
+          }
+
+          const fragment = document.createDocumentFragment();
+
+          filtered.slice(0, 15).forEach((item) => {
+            const title = item.title || item.name || 'Sem título';
+            const originalTitle = item.original_title || item.original_name || '';
+            const dateStr = item.release_date || item.first_air_date || '';
+            const year = dateStr ? dateStr.slice(0, 4) : '';
+            const typeLabel = item.media_type === 'tv' ? 'Série' : 'Filme';
+            const metaText = [typeLabel, year].filter(Boolean).join(' • ');
+            const posterUrl = item.poster_path ? `https://image.tmdb.org/t/p/w185${item.poster_path}` : '';
+            const posterFullUrl = item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : '';
+            const backdropUrl = item.backdrop_path ? `https://image.tmdb.org/t/p/w1280${item.backdrop_path}` : posterFullUrl;
+
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'tmdb-result-item';
+
+            if (item.poster_path) {
+              const img = document.createElement('img');
+              img.className = 'tmdb-result-poster';
+              img.src = posterUrl;
+              img.alt = title;
+              img.loading = 'lazy';
+              card.appendChild(img);
+            } else {
+              const empty = document.createElement('div');
+              empty.className = 'tmdb-result-poster-empty';
+              empty.textContent = 'Sem capa';
+              card.appendChild(empty);
+            }
+
+            const info = document.createElement('div');
+            info.className = 'tmdb-result-info';
+
+            const titleEl = document.createElement('div');
+            titleEl.className = 'tmdb-result-title';
+            titleEl.textContent = title;
+            info.appendChild(titleEl);
+
+            if (originalTitle && originalTitle !== title) {
+              const origEl = document.createElement('div');
+              origEl.className = 'tmdb-result-original';
+              origEl.textContent = originalTitle;
+              info.appendChild(origEl);
+            }
+
+            const metaEl = document.createElement('div');
+            metaEl.className = 'tmdb-result-meta';
+            metaEl.textContent = metaText;
+            info.appendChild(metaEl);
+
+            card.appendChild(info);
+
+            card.addEventListener('click', () => {
+              openMediaLinksSetup({
+                id: item.id,
+                mediaType: item.media_type,
+                title,
+                originalTitle,
+                year,
+                overview: item.overview || '',
+                metaText,
+                posterUrl,
+                posterFullUrl,
+                backdropUrl,
+                genreIds: Array.isArray(item.genre_ids) ? item.genre_ids : []
+              });
+            });
+
+            fragment.appendChild(card);
+          });
+
+          tmdbPublishResults.appendChild(fragment);
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+          tmdbPublishResults.innerHTML = '<p class="tmdb-status-msg">Erro ao buscar no TMDB.</p>';
+        }
+      }
+
+      tmdbPublishSearchInput.addEventListener('input', (e) => {
+        const value = e.target.value;
+        if (tmdbSearchDebounce) clearTimeout(tmdbSearchDebounce);
+        tmdbSearchDebounce = setTimeout(() => {
+          searchTmdbLive(value);
+        }, 220);
+      });
+
+      tmdbPublishClearBtn.addEventListener('click', () => {
+        tmdbPublishSearchInput.value = '';
+        tmdbPublishClearBtn.classList.add('hidden');
+        tmdbPublishResults.innerHTML = '';
+        tmdbPublishSearchInput.focus();
+      });
+
+      /* --- LISTENER GLOBAL DO BOTÃO VOLTAR DO NAVEGADOR --- */
+      window.addEventListener('popstate', (event) => {
+        isRestoringHistory = true;
+        try {
+          const state = event.state;
+          if (!state) {
+            closeWatchModal(true);
+            switchTab('tab-inicio', false, true);
+            return;
+          }
+
+          if (state.watchId) {
+            const found = catalogItems.find((item) => item.id === state.watchId);
+            if (found) {
+              openWatchModal(found, true);
+            } else {
+              closeWatchModal(true);
+            }
+          } else {
+            closeWatchModal(true);
+          }
+
+          if (state.tab) {
+            switchTab(state.tab, false, true);
+          }
+
+          if (state.seeMoreId) {
+            const targetCarousel = latestHomeCarousels.find((c) => c.id === state.seeMoreId);
+            if (targetCarousel) {
+              openSeeMorePage(targetCarousel, true);
+            } else {
+              closeSeeMorePage(true);
+            }
+          } else {
+            closeSeeMorePage(true);
+          }
+
+          if (state.authMode) {
+            showAuthSubView(state.authMode, true);
+          }
+        } finally {
+          isRestoringHistory = false;
+        }
+      });
+
+      const initialSession = getSavedSession();
+      if (initialSession) {
+        renderLoggedProfile(initialSession.name, initialSession.uid, Boolean(initialSession.isAnonymous), true);
+      } else {
+        showAuthSubView('login', true);
+      }
+
+      pushAppHistoryState(true);
+
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          const saved = getSavedSession();
+          const resolvedName = user.isAnonymous
+            ? 'Anônimo'
+            : (user.displayName || (saved && saved.name) || (user.email ? user.email.split('@')[0] : 'Usuário'));
+          saveSession({
+            name: resolvedName,
+            email: user.email || '',
+            uid: user.uid,
+            isAnonymous: user.isAnonymous
+          });
+          if (currentAuthMode === 'login' || currentAuthMode === 'register') {
+            renderLoggedProfile(resolvedName, user.uid, user.isAnonymous, true);
+          }
+        }
+      });
+    })();
+  </script>
+
+</body>
+</html>
